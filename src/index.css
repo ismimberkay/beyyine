@@ -1,0 +1,78 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-arabic: "Amiri", serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --color-canvas: #090B0E;
+  --color-surface-1: #101318;
+  --color-surface-2: #161B22;
+  --color-text-primary: #EEF2F6;
+  --color-text-secondary: #94A3B8;
+  --color-text-muted: #8E9FB3;
+  --color-emerald-accent: #10B981;
+  --color-sky-accent: #38BDF8;
+}
+
+:root {
+  color-scheme: dark;
+  --bg-canvas: #090B0E;
+  --surface-1: #101318;
+  --surface-2: #161B22;
+  --glass-surface: rgba(16, 19, 24, 0.78);
+  --border-hairline: rgba(255, 255, 255, 0.07);
+  --border-active: rgba(255, 255, 255, 0.14);
+  --text-primary: #EEF2F6;
+  --text-secondary: #94A3B8;
+  --text-muted: #8E9FB3;
+  --accent-emerald: #10B981;
+  --accent-emerald-soft: rgba(16, 185, 129, 0.12);
+  --accent-sky: #38BDF8;
+  --accent-sky-soft: rgba(56, 189, 248, 0.12);
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    overscroll-behavior-y: none;
+  }
+
+  * {
+    border-color: var(--border-hairline);
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.12) transparent;
+  }
+
+  *::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background-color: rgba(255, 255, 255, 0.12);
+    border-radius: 9999px;
+  }
+
+  *::-webkit-scrollbar-thumb:hover {
+    background-color: rgba(255, 255, 255, 0.22);
+  }
+
+  :focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.4);
+  }
+}
+
+.glass-panel {
+  background-color: var(--glass-surface);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}

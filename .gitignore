@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.env
+.env.*
+scripts/raw-pdfs/
+raw-pdfs/
+*.pdf
+scripts/raw-overrides/
+tsconfig.tsbuildinfo
+.DS_Store
+Thumbs.db
