@@ -168,6 +168,15 @@ export function VerseResultCard({ result }: VerseResultCardProps) {
           </span>
           <span className="text-xs text-[#8E9FB3]">· {verse.ayahNumber}. Ayet</span>
 
+          {result.aiSelected && (
+            <span
+              title="Bu ayet yapay zeka tarafından seçildi ve yerel külliyattan doğrulandı"
+              className="rounded-md border border-sky-500/25 bg-sky-500/10 px-2 py-0.5 text-[11px] font-medium text-sky-300"
+            >
+              AI Seçimi
+            </span>
+          )}
+
           {assignedCategories.length > 0 && (
             <div className="flex items-center gap-1">
               {assignedCategories.map((cat) => (

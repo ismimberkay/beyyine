@@ -95,6 +95,10 @@ interface SearchState {
   toggleExcludedTerm: (term: string) => void
   clearSearch: () => void
   resetSearch: () => void
+  applyAiDiscoveredVerses: (
+    verseKeys: string[],
+    extraKeywords?: string[],
+  ) => VerseSearchResult[]
   setCachedAiAnswer: (query: string, aiAnswer: string) => void
   removeHistoryItem: (query: string) => void
   clearSearchHistory: () => void
@@ -324,6 +328,111 @@ export const useSearchStore = create<SearchState>((set, get) => ({
       activeAiAnswer: null,
       inspectedVerseKey: null,
     })
+  },
+
+  applyAiDiscoveredVerses: (verseKeys, extraKeywords = []) => {
+    const state = get()
+    const verseMap = new Map(state.verses.map((v) => [v.key, v]))
+    const surahMap = new Map(state.surahs.map((s) => [s.id, s]))
+
+    const hydrated: VerseSearchResult[] = []
+    const seen = new Set<string>()
+
+    verseKeys.forEach((key, idx) => {
+      if (seen.has(key)) {
+        return
+      }
+      const verse = verseMap.get(key)
+      if (!verse) {
+        return
+      }
+      const surah = surahMap.get(verse.surahId)
+      if (!surah) {
+        return
+      }
+      seen.add(key)
+      hydrated.push({
+        verse,
+        surah,
+        score: 900 - idx,
+        matchedConcepts: [],
+        highlightTerms: extraKeywords,
+        isDirectReference: false,
+        aiSelected: true,
+      })
+    })
+
+    if (searchEngine && extraKeywords.length > 0 && hydrated.length < 12) {
+      const activeTranslators = useSettingsStore.getState().activeTranslators
+      const keywordSearch = searchEngine.search(extraKeywords.join(' '), {
+        activeTranslators,
+        limit: 12,
+      })
+      for (const hit of keywordSearch.results) {
+        if (seen.has(hit.verse.key)) {
+          continue
+        }
+        seen.add(hit.verse.key)
+        hydrated.push({
+          ...hit,
+          aiSelected: false,
+        })
+        if (hydrated.length >= 16) {
+          break
+        }
+      }
+    }
+
+    const trimmed = state.query.trim()
+    const activeTranslators = useSettingsStore.getState().activeTranslators
+    const nextAnalysis: SearchQueryAnalysis = state.analysis ?? {
+      rawQuery: trimmed,
+      activeConcepts: [],
+      normalizedTokens: extraKeywords,
+      expandedTerms: [],
+      matchedRoots: [],
+      excludedTerms: state.excludedTerms,
+    }
+
+    if (trimmed) {
+      const cacheKey = buildSearchCacheKey(
+        trimmed,
+        state.excludedTerms,
+        activeTranslators,
+      )
+      const entry: CachedSearchEntry = {
+        normalizedKey: cacheKey,
+        query: trimmed,
+        excludedTerms: [...state.excludedTerms],
+        analysis: nextAnalysis,
+        results: hydrated,
+        timestamp: Date.now(),
+      }
+      const nextCache = [
+        entry,
+        ...state.resultCache.filter((c) => c.normalizedKey !== cacheKey),
+      ].slice(0, MAX_SEARCH_CACHE_ITEMS)
+
+      savePersistedSearchData({
+        searchHistory: state.searchHistory,
+        resultCache: nextCache,
+      })
+
+      set({
+        analysis: nextAnalysis,
+        results: hydrated,
+        activeAiAnswer: null,
+        resultCache: nextCache,
+      })
+    } else {
+      set({
+        analysis: nextAnalysis,
+        results: hydrated,
+        activeAiAnswer: null,
+      })
+    }
+
+    return hydrated
   },
 
   setCachedAiAnswer: (query, aiAnswer) => {

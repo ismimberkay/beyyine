@@ -28,4 +28,5 @@ export interface VerseSearchResult {
   matchedConcepts: string[]
   highlightTerms: string[]
   isDirectReference: boolean
+  aiSelected?: boolean
 }

@@ -1,11 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
-import { CheckCircle2, Eye, EyeOff, List, ShieldCheck, X, XCircle } from 'lucide-react'
+import { Check, CheckCircle2, Eye, EyeOff, List, Save, ShieldCheck, X, XCircle } from 'lucide-react'
 import {
   listGeminiTextModels,
   synthesizeWithLlmDetails,
 } from '../../services/ai/llm-client'
-import { useSettingsStore, type ArabicFontSize } from '../../store/useSettingsStore'
-import type { AiProviderType } from '../../types/ai'
+import {
+  useSettingsStore,
+  type AiTranslationScope,
+  type ArabicFontSize,
+} from '../../store/useSettingsStore'
+import type { AiProviderType, AiSettings } from '../../types/ai'
 
 const PROVIDER_OPTIONS: Array<{
   id: AiProviderType
@@ -56,6 +60,9 @@ export function SettingsModal() {
   const setOpen = useSettingsStore((s) => s.setSettingsModalOpen)
   const aiSettings = useSettingsStore((s) => s.aiSettings)
   const setAiSettings = useSettingsStore((s) => s.setAiSettings)
+  const aiTranslationScope = useSettingsStore((s) => s.aiTranslationScope)
+  const setAiTranslationScope = useSettingsStore((s) => s.setAiTranslationScope)
+  const activeTranslators = useSettingsStore((s) => s.activeTranslators)
   const showArabic = useSettingsStore((s) => s.showArabic)
   const arabicFontSize = useSettingsStore((s) => s.arabicFontSize)
   const expandAllByDefault = useSettingsStore((s) => s.expandAllTranslationsByDefault)
@@ -69,9 +76,25 @@ export function SettingsModal() {
   const [showKey, setShowKey] = useState(false)
   const [testing, setTesting] = useState(false)
   const [testResult, setTestResult] = useState<{ ok: boolean; message: string } | null>(null)
+  const [savedNotice, setSavedNotice] = useState(false)
   const [listingModels, setListingModels] = useState(false)
   const [discoveredModels, setDiscoveredModels] = useState<string[]>([])
   const [showDiscoveredModels, setShowDiscoveredModels] = useState(false)
+
+  const [draftAi, setDraftAi] = useState<AiSettings>(aiSettings)
+  const [draftScope, setDraftScope] = useState<AiTranslationScope>(aiTranslationScope)
+
+  useEffect(() => {
+    if (!open) {
+      return
+    }
+    setDraftAi(aiSettings)
+    setDraftScope(aiTranslationScope)
+    setTestResult(null)
+    setSavedNotice(false)
+    setDiscoveredModels([])
+    setShowDiscoveredModels(false)
+  }, [open, aiSettings, aiTranslationScope])
 
   useEffect(() => {
     if (!open) {
@@ -142,15 +165,39 @@ export function SettingsModal() {
     return null
   }
 
+  const hasUnsavedChanges =
+    draftAi.provider !== aiSettings.provider ||
+    draftAi.apiKey.trim() !== aiSettings.apiKey.trim() ||
+    draftAi.model.trim() !== aiSettings.model.trim() ||
+    draftAi.ollamaUrl.trim() !== aiSettings.ollamaUrl.trim() ||
+    draftScope !== aiTranslationScope
+
+  const commitDraftSettings = (overrideModel?: string) => {
+    const cleaned: AiSettings = {
+      provider: draftAi.provider,
+      apiKey: draftAi.apiKey.trim(),
+      model: (overrideModel ?? draftAi.model).trim(),
+      ollamaUrl: draftAi.ollamaUrl.trim() || 'http://localhost:11434',
+    }
+    setDraftAi(cleaned)
+    setAiSettings(cleaned)
+    setAiTranslationScope(draftScope)
+    setSavedNotice(true)
+    setTimeout(() => setSavedNotice(false), 2400)
+    return cleaned
+  }
+
   const handleSelectProvider = (provider: AiProviderType) => {
     const preset = PROVIDER_OPTIONS.find((item) => item.id === provider)
     setTestResult(null)
+    setSavedNotice(false)
     setDiscoveredModels([])
     setShowDiscoveredModels(false)
-    setAiSettings({
+    setDraftAi((prev) => ({
+      ...prev,
       provider,
-      model: preset?.defaultModel || aiSettings.model,
-    })
+      model: preset?.defaultModel || prev.model,
+    }))
   }
 
   const handleToggleGeminiModels = async () => {
@@ -165,7 +212,7 @@ export function SettingsModal() {
     setListingModels(true)
     setTestResult(null)
     try {
-      const models = await listGeminiTextModels(aiSettings.apiKey)
+      const models = await listGeminiTextModels(draftAi.apiKey)
       setDiscoveredModels(models)
       if (models.length === 0) {
         setShowDiscoveredModels(false)
@@ -190,19 +237,25 @@ export function SettingsModal() {
   const handleTestConnection = async () => {
     setTesting(true)
     setTestResult(null)
+    const candidateSettings: AiSettings = {
+      provider: draftAi.provider,
+      apiKey: draftAi.apiKey.trim(),
+      model: draftAi.model.trim(),
+      ollamaUrl: draftAi.ollamaUrl.trim() || 'http://localhost:11434',
+    }
     try {
       const reply = await synthesizeWithLlmDetails({
-        settings: aiSettings,
+        settings: candidateSettings,
         systemPrompt: 'Kısa cevap ver.',
         userPrompt: 'Sadece "Bağlantı başarılı" yaz.',
         timeoutMs: 12000,
       })
-      if (aiSettings.provider === 'gemini' && reply.resolvedModel !== aiSettings.model) {
-        setAiSettings({ model: reply.resolvedModel })
-      }
+      const finalModel =
+        candidateSettings.provider === 'gemini' ? reply.resolvedModel : candidateSettings.model
+      commitDraftSettings(finalModel)
       setTestResult({
         ok: true,
-        message: `Bağlantı başarılı (Model: ${reply.resolvedModel})`,
+        message: `Bağlantı başarılı ve kaydedildi (Model: ${reply.resolvedModel})`,
       })
     } catch (error) {
       setTestResult({
@@ -276,7 +329,7 @@ export function SettingsModal() {
             <>
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 {PROVIDER_OPTIONS.map((opt) => {
-                  const selected = aiSettings.provider === opt.id
+                  const selected = draftAi.provider === opt.id
                   return (
                     <button
                       key={opt.id}
@@ -299,17 +352,59 @@ export function SettingsModal() {
                 })}
               </div>
 
-              {aiSettings.provider !== 'none' && (
+              <div className="space-y-2 rounded-xl border border-white/[0.07] bg-[#161B22]/60 p-4">
+                <div className="text-xs font-medium text-[#94A3B8]">
+                  AI Sentez Meal Kapsamı
+                </div>
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  <button
+                    type="button"
+                    onClick={() => setDraftScope('single')}
+                    title="Sadece birincil meal gönderilir (~%80 token tasarrufu)"
+                    className={`min-h-[36px] rounded-lg border px-3 py-2 text-left text-xs transition-colors ${
+                      draftScope === 'single'
+                        ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
+                        : 'border-white/[0.07] bg-[#101318] text-[#94A3B8] hover:border-white/[0.14]'
+                    }`}
+                  >
+                    <div className="font-semibold">Tek Meal (Tasarruf)</div>
+                    <div className="mt-0.5 text-[11px] opacity-80">
+                      Sadece birincil meal (~%80 tasarruf)
+                    </div>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDraftScope('selected')}
+                    title="Filtrede aktif tüm mealler karşılaştırmalı gönderilir"
+                    className={`min-h-[36px] rounded-lg border px-3 py-2 text-left text-xs transition-colors ${
+                      draftScope === 'selected'
+                        ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
+                        : 'border-white/[0.07] bg-[#101318] text-[#94A3B8] hover:border-white/[0.14]'
+                    }`}
+                  >
+                    <div className="font-semibold">
+                      Seçili Mealler ({activeTranslators.length})
+                    </div>
+                    <div className="mt-0.5 text-[11px] opacity-80">
+                      Karşılaştırmalı tüm aktif mealler
+                    </div>
+                  </button>
+                </div>
+              </div>
+
+              {draftAi.provider !== 'none' ? (
                 <div className="space-y-3 rounded-xl border border-white/[0.07] bg-[#161B22]/60 p-4">
-                  {aiSettings.provider === 'ollama' ? (
+                  {draftAi.provider === 'ollama' ? (
                     <div className="space-y-1.5">
                       <label className="block text-xs font-medium text-[#94A3B8]">
                         Ollama URL
                       </label>
                       <input
                         type="text"
-                        value={aiSettings.ollamaUrl}
-                        onChange={(e) => setAiSettings({ ollamaUrl: e.target.value })}
+                        value={draftAi.ollamaUrl}
+                        onChange={(e) =>
+                          setDraftAi((prev) => ({ ...prev, ollamaUrl: e.target.value }))
+                        }
                         placeholder="http://localhost:11434"
                         className="w-full rounded-lg border border-white/[0.08] bg-[#101318] px-3 py-2 font-mono text-base text-[#EEF2F6] sm:text-xs"
                       />
@@ -322,14 +417,14 @@ export function SettingsModal() {
                       <div className="relative flex items-center">
                         <input
                           type={showKey ? 'text' : 'password'}
-                          value={aiSettings.apiKey}
+                          value={draftAi.apiKey}
                           onChange={(e) => {
                             setDiscoveredModels([])
                             setShowDiscoveredModels(false)
-                            setAiSettings({ apiKey: e.target.value })
+                            setDraftAi((prev) => ({ ...prev, apiKey: e.target.value }))
                           }}
                           placeholder={
-                            aiSettings.provider === 'gemini' ? 'AIza... veya AQ....' : 'sk-or-v1-...'
+                            draftAi.provider === 'gemini' ? 'AIza... veya AQ....' : 'sk-or-v1-...'
                           }
                           className="w-full rounded-lg border border-white/[0.08] bg-[#101318] py-2 pl-3 pr-10 font-mono text-base text-[#EEF2F6] sm:text-xs"
                         />
@@ -355,12 +450,13 @@ export function SettingsModal() {
                       <label className="block text-xs font-medium text-[#94A3B8]">
                         Model
                       </label>
-                      {aiSettings.provider === 'gemini' && (
+                      {draftAi.provider === 'gemini' && (
                         <button
                           type="button"
                           disabled={listingModels}
                           onClick={() => void handleToggleGeminiModels()}
-                          className="inline-flex items-center gap-1 rounded border border-white/[0.08] bg-[#101318] px-2 py-0.5 text-[11px] text-[#94A3B8] transition-colors hover:border-emerald-500/30 hover:text-emerald-300 disabled:opacity-50"
+                          title="Bu API anahtarının erişebildiği Gemini metin modellerini listele veya gizle"
+                          className="inline-flex min-h-[32px] items-center gap-1 rounded border border-white/[0.08] bg-[#101318] px-2 py-0.5 text-[11px] text-[#94A3B8] transition-colors hover:border-emerald-500/30 hover:text-emerald-300 disabled:opacity-50"
                         >
                           <List className="h-3 w-3" />
                           {listingModels
@@ -373,11 +469,13 @@ export function SettingsModal() {
                     </div>
                     <input
                       type="text"
-                      value={aiSettings.model}
-                      onChange={(e) => setAiSettings({ model: e.target.value })}
+                      value={draftAi.model}
+                      onChange={(e) =>
+                        setDraftAi((prev) => ({ ...prev, model: e.target.value }))
+                      }
                       className="w-full rounded-lg border border-white/[0.08] bg-[#101318] px-3 py-2 font-mono text-base text-[#EEF2F6] sm:text-xs"
                     />
-                    {aiSettings.provider === 'gemini' && (
+                    {draftAi.provider === 'gemini' && (
                       <div className="flex flex-wrap gap-1.5 pt-1">
                         {(showDiscoveredModels && discoveredModels.length > 0
                           ? discoveredModels
@@ -386,9 +484,11 @@ export function SettingsModal() {
                           <button
                             key={preset}
                             type="button"
-                            onClick={() => setAiSettings({ model: preset })}
+                            onClick={() =>
+                              setDraftAi((prev) => ({ ...prev, model: preset }))
+                            }
                             className={`rounded border px-2 py-0.5 font-mono text-[10px] transition-colors ${
-                              aiSettings.model === preset
+                              draftAi.model === preset
                                 ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
                                 : 'border-white/[0.07] bg-[#101318] text-[#94A3B8] hover:text-emerald-300'
                             }`}
@@ -398,15 +498,17 @@ export function SettingsModal() {
                         ))}
                       </div>
                     )}
-                    {aiSettings.provider === 'openrouter' && (
+                    {draftAi.provider === 'openrouter' && (
                       <div className="flex flex-wrap gap-1.5 pt-1">
                         {OPENROUTER_PRESETS.map((preset) => (
                           <button
                             key={preset}
                             type="button"
-                            onClick={() => setAiSettings({ model: preset })}
+                            onClick={() =>
+                              setDraftAi((prev) => ({ ...prev, model: preset }))
+                            }
                             className={`rounded border px-2 py-0.5 font-mono text-[10px] transition-colors ${
-                              aiSettings.model === preset
+                              draftAi.model === preset
                                 ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
                                 : 'border-white/[0.07] bg-[#101318] text-[#94A3B8] hover:text-emerald-300'
                             }`}
@@ -419,14 +521,37 @@ export function SettingsModal() {
                   </div>
 
                   <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                    <button
-                      type="button"
-                      disabled={testing}
-                      onClick={() => void handleTestConnection()}
-                      className="rounded-lg border border-emerald-500/30 bg-emerald-500/15 px-3 py-1.5 text-xs font-medium text-emerald-300 hover:bg-emerald-500/25 disabled:opacity-50"
-                    >
-                      {testing ? 'Test Ediliyor...' : 'Bağlantıyı Test Et'}
-                    </button>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => commitDraftSettings()}
+                        title="API anahtarını ve model ayarlarını tarayıcıya kaydet"
+                        className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/20 px-3.5 py-1.5 text-xs font-semibold text-emerald-200 transition-colors hover:bg-emerald-500/30"
+                      >
+                        <Save className="h-3.5 w-3.5" />
+                        Kaydet
+                      </button>
+                      <button
+                        type="button"
+                        disabled={testing}
+                        onClick={() => void handleTestConnection()}
+                        title="Girilen ayarlarla canlı bağlantı testi yap ve başarılıysa kaydet"
+                        className="inline-flex min-h-[36px] items-center rounded-lg border border-white/[0.1] bg-[#101318] px-3 py-1.5 text-xs font-medium text-[#CBD5E1] transition-colors hover:border-emerald-500/30 hover:text-emerald-300 disabled:opacity-50"
+                      >
+                        {testing ? 'Test Ediliyor...' : 'Bağlantıyı Test Et'}
+                      </button>
+                    </div>
+
+                    {savedNotice ? (
+                      <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-300">
+                        <Check className="h-3.5 w-3.5" />
+                        Ayarlar kaydedildi
+                      </span>
+                    ) : hasUnsavedChanges ? (
+                      <span className="text-[11px] text-amber-300">
+                        Kaydedilmemiş değişiklikler var
+                      </span>
+                    ) : null}
                   </div>
 
                   {testResult && (
@@ -446,17 +571,39 @@ export function SettingsModal() {
                     </div>
                   )}
                 </div>
+              ) : (
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/[0.07] bg-[#161B22]/60 px-4 py-3">
+                  <button
+                    type="button"
+                    onClick={() => commitDraftSettings()}
+                    title="Seçili ayarları tarayıcıya kaydet"
+                    className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/20 px-3.5 py-1.5 text-xs font-semibold text-emerald-200 transition-colors hover:bg-emerald-500/30"
+                  >
+                    <Save className="h-3.5 w-3.5" />
+                    Kaydet
+                  </button>
+                  {savedNotice ? (
+                    <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-300">
+                      <Check className="h-3.5 w-3.5" />
+                      Ayarlar kaydedildi
+                    </span>
+                  ) : hasUnsavedChanges ? (
+                    <span className="text-[11px] text-amber-300">
+                      Kaydedilmemiş değişiklikler var
+                    </span>
+                  ) : null}
+                </div>
               )}
 
               <div className="space-y-2.5 rounded-xl border border-white/[0.07] bg-[#0C0F14] p-4 text-xs leading-relaxed text-[#94A3B8]">
                 <div className="font-semibold text-[#EEF2F6]">
-                  {aiSettings.provider === 'gemini' && 'Google Gemini Ücretsiz Anahtar Nasıl Alınır?'}
-                  {aiSettings.provider === 'openrouter' && 'OpenRouter Ücretsiz Anahtar Nasıl Alınır?'}
-                  {aiSettings.provider === 'ollama' && 'Ollama Bilgisayarda Nasıl Kurulur?'}
-                  {aiSettings.provider === 'none' && 'API Anahtarı Olmadan Nasıl Kullanılır?'}
+                  {draftAi.provider === 'gemini' && 'Google Gemini Ücretsiz Anahtar Nasıl Alınır?'}
+                  {draftAi.provider === 'openrouter' && 'OpenRouter Ücretsiz Anahtar Nasıl Alınır?'}
+                  {draftAi.provider === 'ollama' && 'Ollama Bilgisayarda Nasıl Kurulur?'}
+                  {draftAi.provider === 'none' && 'API Anahtarı Olmadan Nasıl Kullanılır?'}
                 </div>
 
-                {aiSettings.provider === 'gemini' && (
+                {draftAi.provider === 'gemini' && (
                   <ol className="list-decimal space-y-1.5 pl-4">
                     <li>
                       <a
@@ -481,7 +628,7 @@ export function SettingsModal() {
                   </ol>
                 )}
 
-                {aiSettings.provider === 'openrouter' && (
+                {draftAi.provider === 'openrouter' && (
                   <ol className="list-decimal space-y-1.5 pl-4">
                     <li>
                       <a
@@ -514,7 +661,7 @@ export function SettingsModal() {
                   </ol>
                 )}
 
-                {aiSettings.provider === 'ollama' && (
+                {draftAi.provider === 'ollama' && (
                   <ol className="list-decimal space-y-1.5 pl-4">
                     <li>
                       <a
@@ -543,7 +690,7 @@ export function SettingsModal() {
                   </ol>
                 )}
 
-                {aiSettings.provider === 'none' && (
+                {draftAi.provider === 'none' && (
                   <ol className="list-decimal space-y-1.5 pl-4">
                     <li>Hiçbir hesap açmadan veya anahtar almadan Beyyine&apos;de arama yapabilirsiniz.</li>
                     <li>Arama sonuçlarının üstündeki <strong className="text-[#EEF2F6]">Hazır AI Promptunu Kopyala</strong> butonuna tıklayın.</li>

@@ -1,4 +1,5 @@
 import type { AiSettings } from '../../types/ai'
+import { buildVerseDiscoveryPrompt } from './prompt-builder'
 
 export interface LlmSynthesisParams {
   settings: AiSettings
@@ -510,4 +511,108 @@ export async function synthesizeWithLlmDetails({
 export async function synthesizeWithLlm(params: LlmSynthesisParams): Promise<string> {
   const result = await synthesizeWithLlmDetails(params)
   return result.text
+}
+
+export interface VerseDiscoveryResult {
+  verseKeys: string[]
+  keywords: string[]
+  resolvedModel: string
+}
+
+export function parseVerseDiscoveryJson(rawText: string): {
+  verseKeys: string[]
+  keywords: string[]
+} {
+  const stripped = rawText
+    .trim()
+    .replace(/^```(?:json)?\s*/i, '')
+    .replace(/\s*```$/i, '')
+    .trim()
+
+  const jsonStart = stripped.indexOf('{')
+  const jsonEnd = stripped.lastIndexOf('}')
+  const candidate =
+    jsonStart !== -1 && jsonEnd > jsonStart
+      ? stripped.slice(jsonStart, jsonEnd + 1)
+      : stripped
+
+  let parsed: unknown
+  try {
+    parsed = JSON.parse(candidate)
+  } catch {
+    const fallbackMatches = rawText.match(/\b\d{1,3}:\d{1,3}\b/g) ?? []
+    const fallbackKeys = Array.from(
+      new Set(
+        fallbackMatches.filter((key) => {
+          const [s, a] = key.split(':').map(Number)
+          return s >= 1 && s <= 114 && a >= 1 && a <= 286
+        }),
+      ),
+    ).slice(0, 12)
+    return { verseKeys: fallbackKeys, keywords: [] }
+  }
+
+  const obj = (parsed && typeof parsed === 'object' ? parsed : {}) as {
+    verseKeys?: unknown
+    keywords?: unknown
+  }
+
+  const rawKeys = Array.isArray(obj.verseKeys) ? obj.verseKeys : []
+  const validKeys: string[] = []
+  const seenKeys = new Set<string>()
+
+  for (const item of rawKeys) {
+    if (typeof item !== 'string') {
+      continue
+    }
+    const clean = item.trim().replace(/^\[|\]$/g, '')
+    if (!/^\d{1,3}:\d{1,3}$/.test(clean)) {
+      continue
+    }
+    const [surahId, ayahNum] = clean.split(':').map(Number)
+    if (surahId < 1 || surahId > 114 || ayahNum < 1 || ayahNum > 286) {
+      continue
+    }
+    const canonical = `${surahId}:${ayahNum}`
+    if (!seenKeys.has(canonical)) {
+      seenKeys.add(canonical)
+      validKeys.push(canonical)
+      if (validKeys.length >= 12) {
+        break
+      }
+    }
+  }
+
+  const rawKeywords = Array.isArray(obj.keywords) ? obj.keywords : []
+  const keywords = Array.from(
+    new Set(
+      rawKeywords
+        .filter((k): k is string => typeof k === 'string')
+        .map((k) => k.trim())
+        .filter((k) => k.length >= 2),
+    ),
+  ).slice(0, 8)
+
+  return { verseKeys: validKeys, keywords }
+}
+
+export async function discoverVersesWithAi(
+  query: string,
+  settings: AiSettings,
+  signal?: AbortSignal,
+): Promise<VerseDiscoveryResult> {
+  const { systemPrompt, userPrompt } = buildVerseDiscoveryPrompt(query)
+  const response = await synthesizeWithLlmDetails({
+    settings,
+    systemPrompt,
+    userPrompt,
+    signal,
+    timeoutMs: 20000,
+  })
+  const parsed = parseVerseDiscoveryJson(response.text)
+  return {
+    verseKeys: parsed.verseKeys,
+    keywords: parsed.keywords,
+    resolvedModel: response.resolvedModel,
+  }
 }

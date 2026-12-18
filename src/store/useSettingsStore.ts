@@ -5,6 +5,7 @@ import type { AiSettings } from '../types/ai'
 import type { TranslatorId } from '../types/quran'
 
 export type ArabicFontSize = 'sm' | 'md' | 'lg'
+export type AiTranslationScope = 'single' | 'selected'
 
 export const AI_SETTINGS_STORAGE_KEY = 'beyyine-ai-settings-v1'
 
@@ -41,6 +42,7 @@ interface SettingsState {
   arabicFontSize: ArabicFontSize
   expandAllTranslationsByDefault: boolean
   sidebarCollapsed: boolean
+  aiTranslationScope: AiTranslationScope
   aiSettings: AiSettings
   settingsModalOpen: boolean
   setAvailableTranslators: (ids: TranslatorId[]) => void
@@ -53,6 +55,7 @@ interface SettingsState {
   setExpandAllTranslationsByDefault: (value: boolean) => void
   setSidebarCollapsed: (value: boolean) => void
   toggleSidebarCollapsed: () => void
+  setAiTranslationScope: (scope: AiTranslationScope) => void
   setAiSettings: (patch: Partial<AiSettings>) => void
   setSettingsModalOpen: (open: boolean) => void
 }
@@ -84,6 +87,7 @@ export const useSettingsStore = create<SettingsState>()(
       arabicFontSize: 'md',
       expandAllTranslationsByDefault: true,
       sidebarCollapsed: false,
+      aiTranslationScope: 'single',
       aiSettings: loadInitialAiSettings(),
       settingsModalOpen: false,
 
@@ -172,6 +176,8 @@ export const useSettingsStore = create<SettingsState>()(
       toggleSidebarCollapsed: () =>
         set((state) => ({ sidebarCollapsed: !state.sidebarCollapsed })),
 
+      setAiTranslationScope: (scope) => set({ aiTranslationScope: scope }),
+
       setAiSettings: (patch) =>
         set((state) => {
           const next = { ...state.aiSettings, ...patch }
@@ -194,6 +200,7 @@ export const useSettingsStore = create<SettingsState>()(
         arabicFontSize: state.arabicFontSize,
         expandAllTranslationsByDefault: state.expandAllTranslationsByDefault,
         sidebarCollapsed: state.sidebarCollapsed,
+        aiTranslationScope: state.aiTranslationScope,
       }),
       merge: (persistedState, currentState) => {
         const persisted = (persistedState ?? {}) as Partial<SettingsState>

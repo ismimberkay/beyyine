@@ -83,8 +83,8 @@ export function App() {
                   Eşleşen ayet bulunamadı
                 </p>
                 <p className="mt-1 max-w-md text-xs text-[#94A3B8]">
-                  Farklı bir kavram deneyebilir veya hariç tutulan terimleri yeniden
-                  etkinleştirebilirsiniz.
+                  Farklı bir kavram deneyebilir veya yukarıdaki panelden yapay zekanın
+                  ilgili ayetleri bulmasını isteyebilirsiniz.
                 </p>
               </div>
             ) : (
