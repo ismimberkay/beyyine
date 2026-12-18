@@ -1,104 +1,107 @@
 # Beyyine
 
-[![PWA Ready](https://img.shields.io/badge/PWA-Offline%20Ready-2ea44f)](#quick-start)
-[![Storage](https://img.shields.io/badge/Storage-IndexedDB%20Local--Only-0078D4)](#privacy--local-storage)
-[![Version](https://img.shields.io/badge/Version-v1.0.0-blue)](#features)
-[![Tests](https://img.shields.io/badge/Tests-19%20Unit-2ea44f)](#tech-stack)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](#license)
+[![PWA Hazır](https://img.shields.io/badge/PWA-Çevrimdışı%20Hazır-2ea44f)](#hızlı-başlangıç)
+[![Depolama](https://img.shields.io/badge/Depolama-IndexedDB%20Sadece%20Yerel-0078D4)](#gizlilik-ve-yerel-depolama)
+[![Sürüm](https://img.shields.io/badge/Sürüm-v1.0.0-blue)](#özellikler)
+[![Testler](https://img.shields.io/badge/Testler-19%20Birim%20Testi-2ea44f)](#teknoloji-yığını)
+[![Lisans: MIT](https://img.shields.io/badge/Lisans-MIT-blue.svg)](#lisans)
 
-**Live Demo:** [https://ismimberkay.github.io/beyyine/](https://ismimberkay.github.io/beyyine/)
+**Canlı Uygulama:** [https://ismimberkay.github.io/beyyine/](https://ismimberkay.github.io/beyyine/)
 
-**A local-first, offline-capable (PWA) Quran research and multi-translation comparison app in Turkish—search natural-language questions, Arabic roots, and direct `Surah:Ayah` references across 7 Turkish translations side by side with zero accounts and zero backend servers.**
+> **Not:** Bu proje **Türkçe odaklıdır**; arayüzü, kavram sözlüğü, ek/kök normalizasyonu ve karşılaştırmalı 7 meal külliyatı Türkçe araştırma deneyimi için özel olarak tasarlanmıştır.
 
-Built with **React 19**, **TypeScript**, **Vite 6**, **Tailwind CSS v4**, **Zustand**, **MiniSearch**, and **IndexedDB (`idb`)**. Runs smoothly on desktop and mobile (`390px–1920px`), caches all 6,236 verses locally in IndexedDB, and includes an optional strict Quran-only AI synthesis layer supporting Google Gemini, OpenRouter (`:free` models), local Ollama, or a zero-API one-click prompt copy bridge.
+**Sadece Kur'an ayetlerine dayanan, çevrimdışı çalışabilen (PWA) yerel öncelikli bir Kur'an araştırma ve karşılaştırmalı meal uygulaması — hesap açmadan ve hiçbir sunucuya bağlı kalmadan doğal Türkçe sorular, Arapça kökler ve doğrudan `Sure:Ayet` referanslarıyla 7 farklı Türkçe meali yan yana inceleyin.**
 
-> **Quick Start:** Open the [**Live Demo**](https://ismimberkay.github.io/beyyine/) directly in your browser (or install it as a PWA for offline use). Press `/` or `Ctrl+K` to search a question like `alkol abdesti bozar mı` or jump directly to `4:43`. All bookmarks, categories, notes, and optional API keys stay strictly on your device.
+**React 19**, **TypeScript**, **Vite 6**, **Tailwind CSS v4**, **Zustand**, **MiniSearch** ve **IndexedDB (`idb`)** ile geliştirilmiştir. Masaüstü ve mobilde (`390px–1920px`) akıcı çalışır, 6.236 ayetin tamamını tarayıcınızda yerel olarak saklar ve isteğe bağlı **Salt Kur'an AI** katmanıyla Google Gemini, OpenRouter (`:free` modeller), yerel Ollama veya API anahtarı gerektirmeyen tek tıkla hazır prompt kopyalama köprüsü sunar.
 
----
-
-## Quick Navigation
-
-**For Users:** [Why This App?](#why-this-app) · [Quick Start](#quick-start) · [Features](#features) · [Keyboard Shortcuts](#keyboard-shortcuts) · [Privacy & Local Storage](#privacy--local-storage)
-
-**For Developers:** [Tech Stack](#tech-stack) · [Development](#development) · [Project Structure](#project-structure) · [Known Limitations](#known-limitations) · [License](#license)
+> **Hızlı Başlangıç:** [**Canlı Uygulamayı**](https://ismimberkay.github.io/beyyine/) doğrudan tarayıcınızda açın (veya çevrimdışı kullanım için PWA olarak kurun). `/` ya da `Ctrl+K` tuşuna basıp `alkol abdesti bozar mı` gibi bir soru arayın veya doğrudan `4:43` yazın. Tüm kayıtlı ayetler, kategoriler, notlar ve isteğe bağlı API anahtarları yalnızca kendi cihazınızda kalır.
 
 ---
 
-## Why This App?
+## Hızlı Gezinme
 
-* **Quran-only comparative research:** Compares 7 Turkish translations (**Edip Yüksel**, **Erhan Aktaş**, **Yaşar Nuri Öztürk**, **Abdülaziz Bayındır**, **Hubeyb Öndeş**, **Bayraktar Bayraklı**, and **Mehmet Okuyan**) together inside every verse card so wording nuances stand out immediately.
-* **Smart Turkish search without an API:** Normalizes Turkish casing/suffixes, expands 32 Quranic concept clusters to translation vocabulary and Arabic trilateral roots, and applies a `3.5×` multi-concept intersection boost so natural questions like `alkol abdesti bozar mı` rank key verses (`4:43`, `5:6`, `5:90`) at the top in milliseconds.
-* **Never read out of context:** Click **Bağlam & Kökler** on any verse to open a slide-over inspector showing `±3` surrounding verses, word morphology / Arabic root cross-search, and personal notes.
-* **100% local-first & offline-ready (PWA):** All 114 surahs and 6,236 verses cache locally in **IndexedDB** with a lightweight Service Worker shell. Bookmarks, color-coded categories, and notes support one-click JSON backup/restore and Markdown export.
+**Kullanıcılar İçin:** [Neden Bu Uygulama?](#neden-bu-uygulama) · [Hızlı Başlangıç](#hızlı-başlangıç) · [Özellikler](#özellikler) · [Klavye Kısayolları](#klavye-kısayolları) · [Gizlilik ve Yerel Depolama](#gizlilik-ve-yerel-depolama)
 
----
-
-## Quick Start
-
-### Use Online or Install as PWA (Recommended)
-
-1. Visit [**https://ismimberkay.github.io/beyyine/**](https://ismimberkay.github.io/beyyine/) in any modern desktop or mobile browser.
-2. Wait ~1 second on first load while the 6,236-verse corpus caches into your browser's **IndexedDB**.
-3. Optionally install it via your browser's **Add to Home Screen / Install App** prompt for standalone offline access.
-
-### Optional AI Synthesis Setup
-
-1. No API key is required by default—click **Hazır AI Promptunu Kopyala** above any search results to copy a strict verse-grounded Turkish prompt for ChatGPT, Gemini, or Claude.
-2. To run synthesis directly in-app, open **AI & Ayarlar** in the sidebar and connect a free **Google Gemini** key, an **OpenRouter** `:free` model, or local **Ollama** (`OLLAMA_ORIGINS="*" ollama serve`).
+**Geliştiriciler İçin:** [Teknoloji Yığını](#teknoloji-yığını) · [Geliştirme](#geliştirme) · [Proje Yapısı](#proje-yapısı) · [Bilinen Sınırlamalar](#bilinen-sınırlamalar) · [Lisans](#lisans)
 
 ---
 
-## Features
+## Neden Bu Uygulama?
 
-### Search & 7-Translation Comparison
-* **Natural-language & direct reference search:** Supports questions (`alkol abdesti bozar mı`), concept keywords, Arabic root tags, and direct references (`4:43`, `4/43`, `Nisa 43`, `Nisâ 4:43`, `Bakara 255`, `Bakara`).
-* **Interactive concept & root chips:** Toggle expanded search terms on/off dynamically without retyping; matched terms are safely highlighted inside every translation.
-* **7-translator filter bar & primary spotlight:** Toggle any combination of the 7 translators live, pin a primary translator, toggle Arabic script (`Amiri`) and font size, and copy formatted multi-translation excerpts in one click.
-* **Search history & 5-query instant cache:** Stores up to 15 recent queries and caches the last 5 searches (including generated AI answers) in `localStorage` for instant zero-latency replay.
-
-### Verse Inspector & Personal Library
-* **Passage Context (`±3` verses):** Navigate seamlessly through surrounding verses with previous/next controls and highlighted target framing.
-* **Word & Root Cross-Search:** Lazy-loads word morphology and lets you click any Arabic root or key term to cross-search across the entire Quran.
-* **Categories, Notes & Backups:** Organize verses into custom color-coded categories with personal research notes in **IndexedDB**, undo accidental removals, and export/import as **JSON** or readable **Markdown (`.md`)**.
-
-### Surah Reader & Strict Quran-Only AI
-* **Sequential Surah Reader (`Sure Okuyucu`):** Browse all 114 surahs in **Mushaf** or **Revelation (İniş)** order with instant surah filter, ayah jump dropdown, live translator toggles, and `IntersectionObserver` progressive rendering for long surahs like Bakara.
-* **Strict Quran-Only AI Synthesis:** Grounded strictly in the top matched verses with clickable `[Surah:Ayah]` citation chips that open the Verse Inspector directly, automatic text-model filtering/fallback for Gemini, and a live model list picker.
+* **Sadece Kur'an temelli karşılaştırmalı araştırma:** 7 farklı Türkçe meali (**Edip Yüksel**, **Erhan Aktaş**, **Yaşar Nuri Öztürk**, **Abdülaziz Bayındır**, **Hubeyb Öndeş**, **Bayraktar Bayraklı** ve **Mehmet Okuyan**) aynı ayet kartı içinde yan yana göstererek çeviri farklarını anında görmenizi sağlar.
+* **API gerektirmeyen akıllı Türkçe arama:** Türkçe büyük/küçük harf ve ek normalizasyonu, 32 Kur'an kavram kümesi ve Arapça üçlü kök eşleştirmesiyle `3.5×` çoklu kavram kesişim ağırlığı uygular; `alkol abdesti bozar mı` gibi günlük sorularda ilgili ayetleri (`4:43`, `5:6`, `5:90`) milisaniyeler içinde en üste taşır.
+* **Bağlamdan kopmadan okuma:** Herhangi bir ayette **Bağlam & Kökler** butonuna tıklayarak ayetin önceki ve sonraki `±3` ayetlik akışını, kelime morfolojisini, Arapça kök çapraz aramasını ve kişisel notlarınızı sağ çekmeceden görüntüleyebilirsiniz.
+* **%100 yerel ve çevrimdışı hazır (PWA):** 114 sure ve 6.236 ayet ilk açılışta tarayıcının **IndexedDB** veritabanına önbelleklenir. Kayıtlı ayetler, renkli kategoriler ve notlar tek tıkla JSON yedeği veya okunabilir Markdown (`.md`) olarak dışa aktarılabilir.
 
 ---
 
-## Keyboard Shortcuts
+## Hızlı Başlangıç
 
-| Shortcut | Action |
+### Tarayıcıdan Kullanım veya PWA Kurulumu (Önerilen)
+
+1. Güncel herhangi bir masaüstü veya mobil tarayıcıdan [**https://ismimberkay.github.io/beyyine/**](https://ismimberkay.github.io/beyyine/) adresini açın.
+2. İlk açılışta 6.236 ayetlik külliyatın tarayıcınızdaki **IndexedDB** deposuna yazılması için ~1 saniye bekleyin.
+3. İsterseniz tarayıcı menüsünden **Ana Ekrana Ekle / Uygulamayı Yükle** seçeneğiyle çevrimdışı uygulama olarak kurun.
+4. Yerel olarak çalıştırmak isterseniz [Sürümler](https://github.com/ismimberkay/beyyine/releases) sayfasından `beyyine-v1.0.0-dist.zip` dosyasını indirip açın ve klasörde yerel bir sunucu başlatın (`npx serve .` veya `python -m http.server 8080`).
+
+### İsteğe Bağlı Yapay Zeka Sentezi
+
+1. Varsayılan olarak hiçbir API anahtarı gerekmez — herhangi bir arama sonucunun üstündeki **Hazır AI Promptunu Kopyala** butonuna tıklayıp yalnızca ilgili ayetlere dayanan hazır Türkçe metni ChatGPT, Gemini veya Claude sohbetine yapıştırabilirsiniz.
+2. Uygulama içinden doğrudan sentez almak için sol menüdeki **AI & Ayarlar** penceresinden ücretsiz **Google Gemini**, **OpenRouter** (`:free` modeller) veya yerel **Ollama** (`OLLAMA_ORIGINS="*" ollama serve`) bağlayabilirsiniz.
+
+---
+
+## Özellikler
+
+### Arama ve 7 Meal Karşılaştırması
+* **Doğal dil ve doğrudan referans araması:** Günlük Türkçe sorular (`alkol abdesti bozar mı`), kavramlar, Arapça kökler ve doğrudan referanslar (`4:43`, `4/43`, `Nisa 43`, `Nisâ 4:43`, `Bakara 255`, `Bakara`).
+* **Etkileşimli kavram ve kök çipleri:** Genişletilen arama terimlerini tek tıkla çıkarıp geri ekleyebilir, eşleşen kelimeleri tüm meallerde güvenli vurgulamayla görebilirsiniz.
+* **7 meal filtresi ve birincil meal seçimi:** İstediğiniz mealleri anlık açıp kapatabilir, birincil meal belirleyebilir, Arapça metni (`Amiri`) ve yazı boyutunu ayarlayıp tek tıkla kopyalayabilirsiniz.
+* **Arama geçmişi ve son 5 sorgu önbelleği:** Son 15 aramayı geçmişte tutar ve son 5 aramayı (üretilen AI cevabı dahil) `localStorage` içinde saklayarak anında yeniden açar.
+
+### Ayet İnceleyici ve Kişisel Kütüphane
+* **Pasaj Bağlamı (`±3` ayet):** İncelenen ayeti önceki ve sonraki ayetlerle kesintisiz akışta okuma ve ayetler arası hızlı gezinme.
+* **Kelime ve Kök Çapraz Araması:** İsteğe bağlı yüklenen kelime morfolojisi ve herhangi bir Arapça köke/anahtar kelimeye tıklayarak tüm Kur'an'da çapraz arama.
+* **Kategoriler, Notlar ve Yedekleme:** **IndexedDB** üzerinde renkli özel kategoriler, kişisel araştırma notları, silme geri alma (Geri Al), **JSON** yedekle/yükle ve **Markdown (`.md`)** dışa aktarma.
+
+### Sure Okuyucu ve Salt Kur'an AI
+* **Sure Okuyucu:** 114 surenin tamamını **Mushaf Sırası** veya **İniş Sırası** ile okuma, anlık sure filtresi, ayete git seçicisi, canlı meal filtresi ve uzun sureler (Bakara vb.) için akıcı kademeli yükleme.
+* **Salt Kur'an AI Sentezi:** Yalnızca eşleşen ayetlere dayanan, tıklandığında ilgili ayetin bağlam çekmecesini açan `[Sure:Ayet]` atıf çipleri, Gemini için otomatik metin modeli filtresi/yedeklemesi ve canlı model listeleme/gizleme.
+
+---
+
+## Klavye Kısayolları
+
+| Kısayol | İşlev |
 | :--- | :--- |
-| `/` or `Ctrl+K` / `Cmd+K` | Focus the main search bar |
-| `Esc` | Close active drawer, modal, or bookmark popover |
+| `/` veya `Ctrl+K` / `Cmd+K` | Ana arama kutusuna odaklanır |
+| `Esc` | Açık çekmeceyi, ayar penceresini veya kategori menüsünü kapatır |
 
 ---
 
-## Privacy & Local Storage
+## Gizlilik ve Yerel Depolama
 
-* **Zero backend & zero telemetry:** Beyyine is a static client-side app with no user accounts, no analytics, and no server-side database.
-* **Browser-local persistence:**
-  * `quran-lens-db` (**IndexedDB**): Versioned cache for `surahs-meta.json`, `quran-corpus.json`, and lazy-loaded `quran-morphology.json`.
-  * `beyyine-library-db` (**IndexedDB**): User categories, bookmarked verses, and personal notes.
-  * `localStorage` (`beyyine-settings-v1`, `beyyine-ai-settings-v1`, `beyyine-search-cache-v2`): UI preferences, optional BYOK API keys, and recent search cache.
-* **Outbound network calls:** Only occur when loading static corpus files on first visit/version update, loading Google Fonts, or when you explicitly trigger **Ayetlerle Sentezle** / **Bağlantıyı Test Et** / **Mevcut Modelleri Listele** with your own AI provider.
-
----
-
-## Tech Stack
-
-* **Build & PWA:** [Vite](https://vite.dev/) 6 · Custom lightweight Service Worker (`public/sw.js`) & Web App Manifest
-* **UI:** [React](https://react.dev/) 19 · [TypeScript](https://www.typescriptlang.org/) (`strict: true`) · [Tailwind CSS](https://tailwindcss.com/) v4 · [Lucide](https://lucide.dev/) icons
-* **State, Search & Storage:** [Zustand](https://zustand-demo.pmnd.rs/) 5 · [MiniSearch](https://lucaong.github.io/minisearch/) 7 · [`idb`](https://github.com/jakearchibald/idb) 8 (IndexedDB)
-* **Testing:** [Vitest](https://vitest.dev/) 3 (19 unit tests across corpus integrity, search ranking/caching, library CRUD/export, AI prompt builder, and Gemini model filtering)
+* **Sıfır arka uç, sıfır takip:** Beyyine tamamen istemci tarafında çalışan statik bir uygulamadır; hesap, analitik veya sunucu veritabanı içermez.
+* **Tarayıcı içi yerel kayıtlar:**
+  * `quran-lens-db` (**IndexedDB**): `surahs-meta.json`, `quran-corpus.json` ve isteğe bağlı `quran-morphology.json` önbelleği.
+  * `beyyine-library-db` (**IndexedDB**): Kişisel kategoriler, kayıtlı ayetler ve notlar.
+  * `localStorage` (`beyyine-settings-v1`, `beyyine-ai-settings-v1`, `beyyine-search-cache-v2`): Görünüm tercihleri, isteğe bağlı API anahtarları ve son aramalar.
+* **Dış ağ istekleri:** Yalnızca ilk açılışta/sürüm güncellemesinde statik külliyat dosyaları, Google Fonts veya sizin açıkça tetiklediğiniz **Ayetlerle Sentezle** / **Bağlantıyı Test Et** / **Mevcut Modelleri Listele** işlemleri sırasında yapılır.
 
 ---
 
-## Development
+## Teknoloji Yığını
 
-Requires **Node.js 20+** (tested on Node 22 / 24).
+* **Derleme ve PWA:** [Vite](https://vite.dev/) 6 · Hafif özel Service Worker (`public/sw.js`) ve Web App Manifest
+* **Arayüz:** [React](https://react.dev/) 19 · [TypeScript](https://www.typescriptlang.org/) (`strict: true`) · [Tailwind CSS](https://tailwindcss.com/) v4 · [Lucide](https://lucide.dev/) ikonları
+* **Durum, Arama ve Depolama:** [Zustand](https://zustand-demo.pmnd.rs/) 5 · [MiniSearch](https://lucaong.github.io/minisearch/) 7 · [`idb`](https://github.com/jakearchibald/idb) 8 (IndexedDB)
+* **Testler:** [Vitest](https://vitest.dev/) 3 (külliyat bütünlüğü, arama/önbellek, kütüphane CRUD/dışa aktarma, AI prompt oluşturucu ve Gemini model filtresi için 19 birim testi)
+
+---
+
+## Geliştirme
+
+**Node.js 20+** gerektirir (Node 22 / 24 ile test edildi).
 
 ```bash
 git clone https://github.com/ismimberkay/beyyine.git
@@ -107,56 +110,56 @@ npm install
 npm run dev
 ```
 
-*(On Windows virtual/cloud drives that restrict symlinks, use `pnpm install --config.node-linker=hoisted`.)*
+*(Windows sanal/bulut sürücülerinde sembolik bağ kısıtı varsa `pnpm install --config.node-linker=hoisted` kullanın.)*
 
-| Command | Description |
+| Komut | Açıklama |
 | :--- | :--- |
-| `npm run dev` | Start the local Vite development server |
-| `npm run build` | Type-check (`tsc -b`) and build production bundle into `dist/` |
-| `npm run preview` | Preview the built `dist/` bundle locally |
-| `npx vitest run` | Run all 19 unit tests |
-| `npm run corpus:build` | Rebuild `public/data/*.json` from open feeds / `ACIKKURAN_API_KEY` / local overrides |
+| `npm run dev` | Yerel Vite geliştirme sunucusunu başlatır |
+| `npm run build` | TypeScript kontrolü (`tsc -b`) ve üretim paketini `dist/` içine derler |
+| `npm run preview` | Derlenen `dist/` paketini yerelde önizler |
+| `npx vitest run` | 19 birim testinin tamamını çalıştırır |
+| `npm run corpus:build` | Açık kaynaklardan / `ACIKKURAN_API_KEY` / yerel override dosyalarından `public/data/*.json` üretir |
 
 ---
 
-## Project Structure
+## Proje Yapısı
 
 <details>
-<summary><strong>View File Layout</strong></summary>
+<summary><strong>Dosya Düzenini Göster</strong></summary>
 
 ```text
 beyyine/
-├── .github/workflows/deploy.yml   # GitHub Pages CI/CD workflow
-├── index.html                     # SPA entry point, PWA & OpenGraph meta
+├── .github/workflows/deploy.yml   # GitHub Pages CI/CD dağıtım akışı
+├── index.html                     # SPA giriş noktası, PWA ve OpenGraph meta etiketleri
 ├── public/
-│   ├── favicon.svg                # Geometric Beyyine brand mark
-│   ├── manifest.webmanifest       # Standalone PWA manifest
-│   ├── sw.js                      # Lightweight offline shell Service Worker
-│   ├── icons/                     # 192px, 512px & 180px Apple touch PNG icons
-│   └── data/                      # Static surah meta, 6,236-verse corpus & morphology JSON
+│   ├── favicon.svg                # Geometrik Beyyine logosu
+│   ├── manifest.webmanifest       # Bağımsız PWA manifest dosyası
+│   ├── sw.js                      # Hafif çevrimdışı kabuk Service Worker
+│   ├── icons/                     # 192px, 512px ve 180px Apple touch PNG ikonları
+│   └── data/                      # Sure metaverisi, 6.236 ayet külliyatı ve morfoloji JSON
 ├── scripts/
-│   ├── build-corpus.ts            # Corpus ingestion & normalization pipeline
-│   ├── inspect-pdfs.ts            # Local PDF inspection utility
-│   └── parse-meal-pdfs.ts         # Local PDF translation parser
+│   ├── build-corpus.ts            # Külliyat indirme ve normalizasyon betiği
+│   ├── inspect-pdfs.ts            # Yerel PDF inceleme aracı
+│   └── parse-meal-pdfs.ts         # Yerel PDF meal ayrıştırıcı
 ├── src/
 │   ├── components/
 │   │   ├── inspector/             # VerseInspectorDrawer, ContextPassageTab, WordRootsTab, PersonalNoteTab
-│   │   ├── layout/                # AppShell & responsive Sidebar
+│   │   ├── layout/                # AppShell ve duyarlı Sidebar
 │   │   ├── library/               # SavedVersesView, BookmarkPopover, CategoryBadge
-│   │   ├── reader/                # SurahReaderView (Mushaf/Revelation order)
+│   │   ├── reader/                # SurahReaderView (Mushaf / İniş sırası)
 │   │   ├── search/                # SearchBar, ConceptChips, TranslatorFilterBar, VerseResultCard, AiSynthesisPanel
-│   │   └── settings/              # SettingsModal (Gemini/OpenRouter/Ollama & reading prefs)
-│   ├── data/                      # 7-translator registry & 32-concept Turkish thesaurus
+│   │   └── settings/              # SettingsModal (Gemini/OpenRouter/Ollama ve okuma ayarları)
+│   ├── data/                      # 7 meal kaydı ve 32 kavramlı Türkçe sözlük
 │   ├── services/
-│   │   ├── ai/                    # Strict Quran-only prompt builder & multi-provider LLM client
-│   │   ├── __tests__/             # Vitest unit test suite
-│   │   ├── corpus-loader.ts       # Versioned IndexedDB corpus & lazy morphology loader
-│   │   ├── library-db.ts          # IndexedDB personal library CRUD & JSON/Markdown export
-│   │   ├── reference-parser.ts    # Direct Surah:Ayah & Turkish surah name parser
-│   │   ├── search-engine.ts       # MiniSearch engine with 3.5× multi-concept intersection boost
-│   │   └── turkish-normalizer.ts  # Turkish case folding, stop-words & lightweight stemming
-│   ├── store/                     # Zustand stores (useSearchStore, useSettingsStore, useLibraryStore)
-│   └── types/                     # Core Quran, Search, Library & AI TypeScript contracts
+│   │   ├── ai/                    # Salt Kur'an prompt oluşturucu ve çoklu sağlayıcı LLM istemcisi
+│   │   ├── __tests__/             # Vitest birim testleri
+│   │   ├── corpus-loader.ts       # Sürümlü IndexedDB külliyat ve morfoloji yükleyici
+│   │   ├── library-db.ts          # IndexedDB kişisel kütüphane CRUD ve JSON/Markdown dışa aktarma
+│   │   ├── reference-parser.ts    # Sure:Ayet ve Türkçe sure adı ayrıştırıcı
+│   │   ├── search-engine.ts       # 3.5× çoklu kavram kesişim ağırlıklı MiniSearch motoru
+│   │   └── turkish-normalizer.ts  # Türkçe harf katlama, durak kelime ve hafif gövdeleme
+│   ├── store/                     # Zustand depoları (useSearchStore, useSettingsStore, useLibraryStore)
+│   └── types/                     # Kur'an, Arama, Kütüphane ve AI TypeScript tipleri
 ├── vite.config.ts
 ├── tsconfig.json
 └── README.md
@@ -166,13 +169,17 @@ beyyine/
 
 ---
 
-## Known Limitations
+## Bilinen Sınırlamalar
 
-* **Word-level morphology coverage:** Detailed word-by-word Arabic morphology is bundled for key reference verses (`1:1`, `2:219`, `2:255`, `4:43`, `5:90`, `112:1`); other verses gracefully fall back to clickable tokenized Turkish terms for cross-search until full morphology data is hydrated via `ACIKKURAN_API_KEY`.
-* **Google Fonts online dependency:** Core text, search, and Arabic reading work fully offline once cached, while Google Fonts (`Plus Jakarta Sans`, `Amiri`, `JetBrains Mono`) fall back to system fonts if opened offline on a fresh cache.
+* **Kelime bazlı morfoloji kapsamı:** Detaylı kelime kelime Arapça morfoloji şu an temel referans ayetleri (`1:1`, `2:219`, `2:255`, `4:43`, `5:90`, `112:1`) için gömülüdür; diğer ayetlerde çapraz arama için tıklanabilir Türkçe anahtar kelimeler sunulur (`ACIKKURAN_API_KEY` ile tam morfoloji doldurulabilir).
+* **Google Fonts çevrimiçi bağımlılığı:** Külliyat önbelleğe alındıktan sonra metin, arama ve Arapça okuma tamamen çevrimdışı çalışır; ilk kez çevrimdışı açılırsa Google Fonts (`Plus Jakarta Sans`, `Amiri`, `JetBrains Mono`) yerine sistem yazı tipleri kullanılır.
 
 ---
 
-## License
+## Lisans
 
 MIT
+
+---
+
+Bizi yaradan Allah'a şükürler olsun.
