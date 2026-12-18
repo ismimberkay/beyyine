@@ -1,7 +1,8 @@
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb'
 import type { SurahMeta, VerseRecord, WordMorphology } from '../types/quran'
 
-export const CORPUS_DB_NAME = 'quran-lens-db'
+export const CORPUS_DB_NAME = 'beyyine-corpus-db'
+const LEGACY_CORPUS_DB_NAME = 'quran-lens-db'
 export const CORPUS_DB_VERSION = 1
 export const CORPUS_VERSION = '2026.5.0'
 
@@ -23,7 +24,7 @@ interface MorphologyRecord {
   words: WordMorphology[]
 }
 
-interface QuranLensDbSchema extends DBSchema {
+interface BeyyineCorpusDbSchema extends DBSchema {
   meta: {
     key: string
     value: string | SurahMeta[] | boolean
@@ -38,11 +39,21 @@ interface QuranLensDbSchema extends DBSchema {
   }
 }
 
-let dbPromise: Promise<IDBPDatabase<QuranLensDbSchema>> | null = null
+let dbPromise: Promise<IDBPDatabase<BeyyineCorpusDbSchema>> | null = null
 
-function getDb(): Promise<IDBPDatabase<QuranLensDbSchema>> {
+function getDb(): Promise<IDBPDatabase<BeyyineCorpusDbSchema>> {
   if (!dbPromise) {
-    dbPromise = openDB<QuranLensDbSchema>(CORPUS_DB_NAME, CORPUS_DB_VERSION, {
+    try {
+      if (
+        typeof indexedDB !== 'undefined' &&
+        typeof indexedDB.deleteDatabase === 'function'
+      ) {
+        indexedDB.deleteDatabase(LEGACY_CORPUS_DB_NAME)
+      }
+    } catch {
+      void 0
+    }
+    dbPromise = openDB<BeyyineCorpusDbSchema>(CORPUS_DB_NAME, CORPUS_DB_VERSION, {
       upgrade(db) {
         if (!db.objectStoreNames.contains('meta')) {
           db.createObjectStore('meta')

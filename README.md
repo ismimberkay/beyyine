@@ -2,8 +2,8 @@
 
 [![PWA Hazır](https://img.shields.io/badge/PWA-Çevrimdışı%20Hazır-2ea44f)](#hızlı-başlangıç)
 [![Depolama](https://img.shields.io/badge/Depolama-IndexedDB%20Sadece%20Yerel-0078D4)](#gizlilik-ve-yerel-depolama)
-[![Sürüm](https://img.shields.io/badge/Sürüm-v1.0.0-blue)](#özellikler)
-[![Testler](https://img.shields.io/badge/Testler-19%20Birim%20Testi-2ea44f)](#teknoloji-yığını)
+[![Sürüm](https://img.shields.io/badge/Sürüm-v1.0.1-blue)](#özellikler)
+[![Testler](https://img.shields.io/badge/Testler-23%20Birim%20Testi-2ea44f)](#teknoloji-yığını)
 [![Lisans: MIT](https://img.shields.io/badge/Lisans-MIT-blue.svg)](#lisans)
 
 **Canlı Uygulama:** [https://ismimberkay.github.io/beyyine/](https://ismimberkay.github.io/beyyine/)
@@ -42,7 +42,7 @@
 1. Güncel herhangi bir masaüstü veya mobil tarayıcıdan [**https://ismimberkay.github.io/beyyine/**](https://ismimberkay.github.io/beyyine/) adresini açın.
 2. İlk açılışta 6.236 ayetlik külliyatın tarayıcınızdaki **IndexedDB** deposuna yazılması için ~1 saniye bekleyin.
 3. İsterseniz tarayıcı menüsünden **Ana Ekrana Ekle / Uygulamayı Yükle** seçeneğiyle çevrimdışı uygulama olarak kurun.
-4. Yerel olarak çalıştırmak isterseniz [Sürümler](https://github.com/ismimberkay/beyyine/releases) sayfasından `beyyine-v1.0.0-dist.zip` dosyasını indirip açın ve klasörde yerel bir sunucu başlatın (`npx serve .` veya `python -m http.server 8080`).
+4. Yerel olarak çalıştırmak isterseniz [Sürümler](https://github.com/ismimberkay/beyyine/releases) sayfasından `beyyine-v1.0.1-dist.zip` dosyasını indirip açın ve klasörde yerel bir sunucu başlatın (`npx serve .` veya `python -m http.server 8080`).
 
 ### İsteğe Bağlı Yapay Zeka Sentezi
 
@@ -74,7 +74,7 @@
 
 | Kısayol | İşlev |
 | :--- | :--- |
-| `/` veya `Ctrl+K` / `Cmd+K` | Ana arama kutusuna odaklanır |
+| `/` veya `Ctrl+K` / `Cmd+K` | Herhangi bir sekmeden ana arama kutusuna geçer ve odaklanır |
 | `Esc` | Açık çekmeceyi, ayar penceresini veya kategori menüsünü kapatır |
 
 ---
@@ -83,7 +83,7 @@
 
 * **Sıfır arka uç, sıfır takip:** Beyyine tamamen istemci tarafında çalışan statik bir uygulamadır; hesap, analitik veya sunucu veritabanı içermez.
 * **Tarayıcı içi yerel kayıtlar:**
-  * `quran-lens-db` (**IndexedDB**): `surahs-meta.json`, `quran-corpus.json` ve isteğe bağlı `quran-morphology.json` önbelleği.
+  * `beyyine-corpus-db` (**IndexedDB**): `surahs-meta.json`, `quran-corpus.json` ve isteğe bağlı `quran-morphology.json` önbelleği (eski `quran-lens-db` önbelleği açılışta otomatik temizlenir).
   * `beyyine-library-db` (**IndexedDB**): Kişisel kategoriler, kayıtlı ayetler ve notlar.
   * `localStorage` (`beyyine-settings-v1`, `beyyine-ai-settings-v1`, `beyyine-search-cache-v2`): Görünüm tercihleri, isteğe bağlı API anahtarları ve son aramalar.
 * **Dış ağ istekleri:** Yalnızca ilk açılışta/sürüm güncellemesinde statik külliyat dosyaları, Google Fonts veya sizin açıkça tetiklediğiniz **Ayetlerle Sentezle** / **Bağlantıyı Test Et** / **Mevcut Modelleri Listele** işlemleri sırasında yapılır.
@@ -95,30 +95,30 @@
 * **Derleme ve PWA:** [Vite](https://vite.dev/) 6 · Hafif özel Service Worker (`public/sw.js`) ve Web App Manifest
 * **Arayüz:** [React](https://react.dev/) 19 · [TypeScript](https://www.typescriptlang.org/) (`strict: true`) · [Tailwind CSS](https://tailwindcss.com/) v4 · [Lucide](https://lucide.dev/) ikonları
 * **Durum, Arama ve Depolama:** [Zustand](https://zustand-demo.pmnd.rs/) 5 · [MiniSearch](https://lucaong.github.io/minisearch/) 7 · [`idb`](https://github.com/jakearchibald/idb) 8 (IndexedDB)
-* **Testler:** [Vitest](https://vitest.dev/) 3 (külliyat bütünlüğü, arama/önbellek, kütüphane CRUD/dışa aktarma, AI prompt oluşturucu ve Gemini model filtresi için 19 birim testi)
+* **Testler:** [Vitest](https://vitest.dev/) 3 (külliyat bütünlüğü, arama/önbellek, kütüphane CRUD/dışa aktarma, AI prompt oluşturucu ve LLM istemcisi için 23 birim testi)
 
 ---
 
 ## Geliştirme
 
-**Node.js 20+** gerektirir (Node 22 / 24 ile test edildi).
+**Node.js 20+** ve **pnpm** gerektirir (Node 22 / 24 ile test edildi).
 
 ```bash
 git clone https://github.com/ismimberkay/beyyine.git
 cd beyyine
-npm install
-npm run dev
+pnpm install
+pnpm run dev
 ```
 
 *(Windows sanal/bulut sürücülerinde sembolik bağ kısıtı varsa `pnpm install --config.node-linker=hoisted` kullanın.)*
 
 | Komut | Açıklama |
 | :--- | :--- |
-| `npm run dev` | Yerel Vite geliştirme sunucusunu başlatır |
-| `npm run build` | TypeScript kontrolü (`tsc -b`) ve üretim paketini `dist/` içine derler |
-| `npm run preview` | Derlenen `dist/` paketini yerelde önizler |
-| `npx vitest run` | 19 birim testinin tamamını çalıştırır |
-| `npm run corpus:build` | Açık kaynaklardan / `ACIKKURAN_API_KEY` / yerel override dosyalarından `public/data/*.json` üretir |
+| `pnpm run dev` | Yerel Vite geliştirme sunucusunu başlatır |
+| `pnpm run build` | TypeScript kontrolü (`tsc -b`) ve üretim paketini `dist/` içine derler |
+| `pnpm run preview` | Derlenen `dist/` paketini yerelde önizler |
+| `pnpm test` | 23 birim testinin tamamını çalıştırır (`npx vitest run`) |
+| `pnpm run corpus:build` | Açık kaynaklardan / `ACIKKURAN_API_KEY` / yerel override dosyalarından `public/data/*.json` üretir |
 
 ---
 
@@ -171,6 +171,7 @@ beyyine/
 
 ## Bilinen Sınırlamalar
 
+* **Kaynak edisyonlardaki birleşik/boş ayet kayıtları:** Külliyat 114 sure ve 6.236 ayet kaydının tamamını (Arapça metin + 4 mealde 6.236/6.236 tam kapsam) içerir; kaynak meal verilerindeki birleşik çeviriler nedeniyle 3 mealde toplam 22 ayet alanı boştur (`Erhan Aktaş`: 12, `Hubeyb Öndeş`: 8, `Bayraktar Bayraklı`: 2) ve uydurma metinle doldurulmamıştır.
 * **Kelime bazlı morfoloji kapsamı:** Detaylı kelime kelime Arapça morfoloji şu an temel referans ayetleri (`1:1`, `2:219`, `2:255`, `4:43`, `5:90`, `112:1`) için gömülüdür; diğer ayetlerde çapraz arama için tıklanabilir Türkçe anahtar kelimeler sunulur (`ACIKKURAN_API_KEY` ile tam morfoloji doldurulabilir).
 * **Google Fonts çevrimiçi bağımlılığı:** Külliyat önbelleğe alındıktan sonra metin, arama ve Arapça okuma tamamen çevrimdışı çalışır; ilk kez çevrimdışı açılırsa Google Fonts (`Plus Jakarta Sans`, `Amiri`, `JetBrains Mono`) yerine sistem yazı tipleri kullanılır.
 

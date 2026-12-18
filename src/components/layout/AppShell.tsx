@@ -16,12 +16,51 @@ const VIEW_TITLES: Record<ActiveView, string> = {
 export function AppShell({ children }: AppShellProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const activeView = useSearchStore((s) => s.activeView)
+  const setActiveView = useSearchStore((s) => s.setActiveView)
   const mainRef = useRef<HTMLElement>(null)
+
+  const focusGlobalSearch = () => {
+    if (useSearchStore.getState().activeView !== 'search') {
+      setActiveView('search')
+    }
+    requestAnimationFrame(() => {
+      const input = document.getElementById(
+        'beyyine-search-input',
+      ) as HTMLInputElement | null
+      input?.focus()
+    })
+  }
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'auto' })
     mainRef.current?.scrollTo({ top: 0, behavior: 'auto' })
   }, [activeView])
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null
+      const isEditable =
+        target instanceof HTMLInputElement ||
+        target instanceof HTMLTextAreaElement ||
+        target instanceof HTMLSelectElement ||
+        target?.isContentEditable
+
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault()
+        focusGlobalSearch()
+        return
+      }
+
+      if (event.key === '/' && !isEditable) {
+        event.preventDefault()
+        event.stopPropagation()
+        focusGlobalSearch()
+      }
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [setActiveView])
 
   return (
     <div className="relative flex min-h-[100dvh] bg-[#090B0E] text-[#EEF2F6]">
@@ -61,9 +100,14 @@ export function AppShell({ children }: AppShellProps) {
           </div>
 
           <div className="hidden items-center gap-2 sm:flex">
-            <span className="rounded-md border border-white/[0.07] bg-[#101318] px-2 py-0.5 font-mono text-[11px] text-[#8E9FB3]">
+            <button
+              type="button"
+              onClick={focusGlobalSearch}
+              title="Arama kutusuna odaklan (/ veya Ctrl+K)"
+              className="rounded-md border border-white/[0.07] bg-[#101318] px-2 py-0.5 font-mono text-[11px] text-[#8E9FB3] transition-colors hover:border-white/[0.14] hover:text-[#EEF2F6]"
+            >
               / veya Ctrl+K
-            </span>
+            </button>
           </div>
         </header>
 

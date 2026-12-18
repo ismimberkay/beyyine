@@ -1,7 +1,9 @@
 {
   "name": "beyyine",
   "private": true,
-  "version": "0.1.0",
+  "version": "1.0.1",
+  "license": "MIT",
+  "packageManager": "pnpm@12.29.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
