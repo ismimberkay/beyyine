@@ -6,6 +6,11 @@
 [![Testler](https://img.shields.io/badge/Testler-23%20Birim%20Testi-2ea44f)](#teknoloji-yığını)
 [![Lisans: MIT](https://img.shields.io/badge/Lisans-MIT-blue.svg)](#lisans)
 
+<p align="center">
+  <a href="https://berkaymanci.cloud/"><img src="https://img.shields.io/badge/WEB-berkaymanci.cloud-0F172A?style=for-the-badge&labelColor=1E293B" alt="berkaymanci.cloud" /></a>
+  <a href="mailto:contact@berkaymanci.cloud"><img src="https://img.shields.io/badge/MAIL-contact%40berkaymanci.cloud-2563EB?style=for-the-badge&labelColor=1E293B" alt="contact@berkaymanci.cloud" /></a>
+</p>
+
 **Canlı Uygulama:** [https://ismimberkay.github.io/beyyine/](https://ismimberkay.github.io/beyyine/)
 
 > **Not:** Bu proje **Türkçe odaklıdır**; arayüzü, kavram sözlüğü, ek/kök normalizasyonu ve karşılaştırmalı 7 meal külliyatı Türkçe araştırma deneyimi için özel olarak tasarlanmıştır.
@@ -184,7 +189,3 @@ MIT
 ---
 
 Bizi yaradan Allah'a şükürler olsun.
-
----
-
-[berkaymanci.cloud](https://berkaymanci.cloud/)
