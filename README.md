@@ -184,3 +184,7 @@ MIT
 ---
 
 Bizi yaradan Allah'a şükürler olsun.
+
+---
+
+[berkaymanci.cloud](https://berkaymanci.cloud/)
