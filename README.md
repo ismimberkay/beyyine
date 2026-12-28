@@ -2,7 +2,7 @@
 
 [![PWA Hazır](https://img.shields.io/badge/PWA-Çevrimdışı%20Hazır-2ea44f)](#hızlı-başlangıç)
 [![Depolama](https://img.shields.io/badge/Depolama-IndexedDB%20Sadece%20Yerel-0078D4)](#gizlilik-ve-yerel-depolama)
-[![Sürüm](https://img.shields.io/badge/Sürüm-v1.0.1-blue)](#özellikler)
+[![Sürüm](https://img.shields.io/badge/Sürüm-v1.0.2-blue)](#özellikler)
 [![Testler](https://img.shields.io/badge/Testler-23%20Birim%20Testi-2ea44f)](#teknoloji-yığını)
 [![Lisans: MIT](https://img.shields.io/badge/Lisans-MIT-blue.svg)](#lisans)
 
@@ -47,7 +47,7 @@
 1. Güncel herhangi bir masaüstü veya mobil tarayıcıdan [**https://ismimberkay.github.io/beyyine/**](https://ismimberkay.github.io/beyyine/) adresini açın.
 2. İlk açılışta 6.236 ayetlik külliyatın tarayıcınızdaki **IndexedDB** deposuna yazılması için ~1 saniye bekleyin.
 3. İsterseniz tarayıcı menüsünden **Ana Ekrana Ekle / Uygulamayı Yükle** seçeneğiyle çevrimdışı uygulama olarak kurun.
-4. Yerel olarak çalıştırmak isterseniz [Sürümler](https://github.com/ismimberkay/beyyine/releases) sayfasından `beyyine-v1.0.1-dist.zip` dosyasını indirip açın ve klasörde yerel bir sunucu başlatın (`npx serve .` veya `python -m http.server 8080`).
+4. Yerel olarak çalıştırmak isterseniz [Sürümler](https://github.com/ismimberkay/beyyine/releases) sayfasından `beyyine-v1.0.2-dist.zip` dosyasını indirip açın ve klasörde yerel bir sunucu başlatın (`npx serve .` veya `python -m http.server 8080`).
 
 ### İsteğe Bağlı Yapay Zeka Sentezi
 

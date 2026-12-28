@@ -4,7 +4,7 @@ Bu projedeki önemli değişiklikler bu dosyada belgelenir.
 
 Format [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) standardına, sürümleme [Anlamsal Sürümleme (SemVer)](https://semver.org/lang/tr/) kurallarına uygundur.
 
-## [Yayınlanmamış]
+## [1.0.2] - 2026-12-28
 
 ### Değiştirildi
 - **Sure Okuyucu (`SurahReaderView`)**: 114 surelik yatay kaydırmalı şerit yerine önceki/sonraki (`←`/`→`) butonlu, oto-odaklı aramalı (`Sure adı`, Mushaf/İniş no ve `2:255` / `bakara 255` kısayolu), klavye ok navigasyonlu ve Mushaf/İniş sıralama geçişli **Sure Seçici Combobox Popover** eklendi.

@@ -1,8 +1,13 @@
 {
   "name": "beyyine",
   "private": true,
-  "version": "1.0.1",
+  "version": "1.0.2",
+  "author": "ismimberkay",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ismimberkay/beyyine.git"
+  },
   "packageManager": "pnpm@12.29.0",
   "type": "module",
   "scripts": {
