@@ -57,15 +57,19 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
     if (get().initialized) {
       return
     }
-    const [categories, savedVerses] = await Promise.all([
-      getAllCategories(),
-      getAllSavedVerses(),
-    ])
-    const savedMap: Record<string, SavedVerseEntry> = {}
-    for (const entry of savedVerses) {
-      savedMap[entry.verseKey] = entry
+    try {
+      const [categories, savedVerses] = await Promise.all([
+        getAllCategories(),
+        getAllSavedVerses(),
+      ])
+      const savedMap: Record<string, SavedVerseEntry> = {}
+      for (const entry of savedVerses) {
+        savedMap[entry.verseKey] = entry
+      }
+      set({ categories, savedMap, initialized: true })
+    } catch (err) {
+      console.error('Kütüphane başlatılamadı:', err)
     }
-    set({ categories, savedMap, initialized: true })
   },
 
   setSelectedCategoryId: (id) => set({ selectedCategoryId: id }),

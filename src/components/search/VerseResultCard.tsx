@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Bookmark, Check, ChevronDown, ChevronUp, Copy, Microscope } from 'lucide-react'
 import { CONCEPT_THESAURUS } from '../../data/concept-thesaurus'
 import { TRANSLATORS } from '../../data/translators'
@@ -28,6 +28,9 @@ function escapeRegExp(value: string): string {
 function toTurkishRegexPattern(term: string): string {
   return Array.from(escapeRegExp(term))
     .map((ch) => {
+      if (ch === 'İ' || ch === 'I') {
+        return '[iıîIİÎ]'
+      }
       switch (ch.toLowerCase()) {
         case 'a':
         case 'â':
@@ -35,7 +38,6 @@ function toTurkishRegexPattern(term: string): string {
         case 'i':
         case 'ı':
         case 'î':
-        case 'İ':
           return '[iıîIİÎ]'
         case 'u':
         case 'ü':
@@ -103,6 +105,9 @@ export function VerseResultCard({ result }: VerseResultCardProps) {
   const toggleVerseBookmark = useLibraryStore((s) => s.toggleVerseBookmark)
 
   const [expanded, setExpanded] = useState(expandAllByDefault)
+  useEffect(() => {
+    setExpanded(expandAllByDefault)
+  }, [expandAllByDefault])
   const [copied, setCopied] = useState(false)
   const [popoverOpen, setPopoverOpen] = useState(false)
   const bookmarkButtonRef = useRef<HTMLButtonElement>(null)
@@ -273,13 +278,18 @@ export function VerseResultCard({ result }: VerseResultCardProps) {
 
       {spotlightText && (
         <div className="mt-4 rounded-xl border border-white/[0.07] border-l-2 border-l-emerald-500 bg-[#161B22]/80 p-4">
-          <div className="mb-1.5 flex items-center gap-2">
+          <div className="mb-1.5 flex flex-wrap items-center gap-2">
             <span className="text-xs font-semibold text-[#EEF2F6]">
               {spotlightMeta?.name ?? spotlightTranslator}
             </span>
             <span className="rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-medium text-emerald-300">
               Birincil
             </span>
+            {spotlightMeta?.source && (
+              <span className="text-[10px] text-[#8E9FB3]">
+                {spotlightMeta.source}
+              </span>
+            )}
           </div>
           <p className="text-sm leading-relaxed text-[#EEF2F6]">
             {renderHighlightedText(spotlightText, highlightTerms)}
@@ -317,7 +327,12 @@ export function VerseResultCard({ result }: VerseResultCardProps) {
                   className="grid gap-1.5 px-4 py-3 sm:grid-cols-[140px_1fr] sm:gap-4"
                 >
                   <div className="text-xs font-medium text-[#8E9FB3]">
-                    {translator.name}
+                    <div>{translator.name}</div>
+                    {translator.source && (
+                      <div className="mt-0.5 text-[10px] font-normal leading-snug text-[#64748B]">
+                        {translator.source}
+                      </div>
+                    )}
                   </div>
                   <p className="text-sm leading-relaxed text-[#CBD5E1]">
                     {renderHighlightedText(

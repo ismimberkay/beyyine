@@ -21,6 +21,9 @@ vi.mock('idb', () => ({
           clear: async () => {
             mockStores[name].clear()
           },
+          delete: async (key: string) => {
+            mockStores[name].delete(key)
+          },
           put: (value: unknown, key?: string) => {
             if (name === 'meta' && key) {
               mockStores.meta.set(key, value)
@@ -55,7 +58,7 @@ describe('corpus dataset integrity', () => {
     expect(totalAyahs).toBe(6236)
   })
 
-  it('contains 6236 verses with all 7 translator keys and clean text', async () => {
+  it('contains 6236 verses with all 8 translator keys and clean text', async () => {
     const raw = await readFile(path.join(process.cwd(), 'public/data/quran-corpus.json'), 'utf8')
     const verses = JSON.parse(raw) as VerseRecord[]
 
@@ -70,6 +73,7 @@ describe('corpus dataset integrity', () => {
       'hubeyb_ondes',
       'bayraktar_bayrakli',
       'mehmet_okuyan',
+      'saban_piris',
     ] as const
 
     for (const sample of [verses[0], verses[verses.length - 1]]) {
@@ -101,6 +105,7 @@ describe('corpus dataset integrity', () => {
     }
     expect(distinct443.size).toBe(hydratedIds.length)
     expect(v443!.translations.abdulaziz_bayindir.length).toBeGreaterThan(20)
+    expect(v443!.translations.saban_piris.length).toBeGreaterThan(20)
   })
 
   it('contains valid word morphology entries', async () => {

@@ -6,11 +6,13 @@ export type TranslatorId =
   | 'hubeyb_ondes'
   | 'bayraktar_bayrakli'
   | 'mehmet_okuyan'
+  | 'saban_piris'
 
 export interface TranslatorMeta {
   id: TranslatorId
   name: string
   shortName: string
+  source?: string
 }
 
 export interface SurahMeta {

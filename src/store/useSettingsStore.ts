@@ -193,6 +193,36 @@ export const useSettingsStore = create<SettingsState>()(
     }),
     {
       name: 'beyyine-settings-v1',
+      version: 2,
+      migrate: (persistedState, version) => {
+        const persisted = (persistedState ?? {}) as {
+          primaryTranslator: TranslatorId
+          activeTranslators: TranslatorId[]
+          showArabic: boolean
+          arabicFontSize: ArabicFontSize
+          expandAllTranslationsByDefault: boolean
+          sidebarCollapsed: boolean
+          aiTranslationScope: AiTranslationScope
+        }
+        if (version < 2 && Array.isArray(persisted.activeTranslators)) {
+          const next = [...persisted.activeTranslators]
+          if (
+            persisted.activeTranslators.length === 6 &&
+            !next.includes('abdulaziz_bayindir')
+          ) {
+            next.push('abdulaziz_bayindir')
+          }
+          if (
+            (persisted.activeTranslators.length === 6 ||
+              persisted.activeTranslators.length === 7) &&
+            !next.includes('saban_piris')
+          ) {
+            next.push('saban_piris')
+          }
+          return { ...persisted, activeTranslators: next }
+        }
+        return persisted
+      },
       partialize: (state) => ({
         primaryTranslator: state.primaryTranslator,
         activeTranslators: state.activeTranslators,
@@ -209,14 +239,8 @@ export const useSettingsStore = create<SettingsState>()(
           ...persisted,
           availableTranslators: currentState.availableTranslators,
         }
-        const mergedActive =
-          Array.isArray(persisted.activeTranslators) &&
-          persisted.activeTranslators.length === 6 &&
-          !persisted.activeTranslators.includes('abdulaziz_bayindir')
-            ? [...persisted.activeTranslators, 'abdulaziz_bayindir' as TranslatorId]
-            : merged.activeTranslators
         const sanitized = sanitizeTranslators(
-          mergedActive,
+          merged.activeTranslators,
           merged.primaryTranslator,
           merged.availableTranslators,
         )

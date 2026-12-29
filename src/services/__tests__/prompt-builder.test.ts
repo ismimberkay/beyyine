@@ -22,6 +22,7 @@ const SAMPLE_RESULTS: VerseSearchResult[] = [
         hubeyb_ondes: 'Ey iman edenler, sarhoş iken namaza yaklaşmayın.',
         bayraktar_bayrakli: 'Ey iman edenler, sarhoş iken namaza yaklaşmayın.',
         mehmet_okuyan: 'Ey iman edenler, sarhoş iken namaza yaklaşmayın.',
+        saban_piris: 'Ey iman edenler, sarhoş iken namaza yaklaşmayın.',
       },
       rootTags: ['س-ك-ر', 'ص-ل-و'],
     },
@@ -62,7 +63,7 @@ describe('prompt-builder', () => {
   })
 
   it('produces a substantially shorter single-translator prompt when scope is single', () => {
-    const allSeven = [
+    const allEight = [
       'mehmet_okuyan',
       'edip_yuksel',
       'erhan_aktas',
@@ -70,18 +71,19 @@ describe('prompt-builder', () => {
       'abdulaziz_bayindir',
       'hubeyb_ondes',
       'bayraktar_bayrakli',
+      'saban_piris',
     ] as const
 
     const single = buildQuranOnlyPrompt({
       query: 'alkol abdesti bozar mı',
       results: SAMPLE_RESULTS,
-      translators: [...allSeven],
+      translators: [...allEight],
       scope: 'single',
     })
     const selected = buildQuranOnlyPrompt({
       query: 'alkol abdesti bozar mı',
       results: SAMPLE_RESULTS,
-      translators: [...allSeven],
+      translators: [...allEight],
       scope: 'selected',
     })
 

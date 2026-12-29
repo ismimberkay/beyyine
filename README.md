@@ -13,9 +13,9 @@
 
 **Canlı Uygulama:** [https://ismimberkay.github.io/beyyine/](https://ismimberkay.github.io/beyyine/)
 
-> **Not:** Bu proje **Türkçe odaklıdır**; arayüzü, kavram sözlüğü, ek/kök normalizasyonu ve karşılaştırmalı 7 meal külliyatı Türkçe araştırma deneyimi için özel olarak tasarlanmıştır.
+> **Not:** Bu proje **Türkçe odaklıdır**; arayüzü, kavram sözlüğü, ek/kök normalizasyonu ve karşılaştırmalı 8 meal külliyatı Türkçe araştırma deneyimi için özel olarak tasarlanmıştır.
 
-**Sadece Kur'an ayetlerine dayanan, çevrimdışı çalışabilen (PWA) yerel öncelikli bir Kur'an araştırma ve karşılaştırmalı meal uygulaması — hesap açmadan ve hiçbir sunucuya bağlı kalmadan doğal Türkçe sorular, Arapça kökler ve doğrudan `Sure:Ayet` referanslarıyla 7 farklı Türkçe meali yan yana inceleyin.**
+**Sadece Kur'an ayetlerine dayanan, çevrimdışı çalışabilen (PWA) yerel öncelikli bir Kur'an araştırma ve karşılaştırmalı meal uygulaması — hesap açmadan ve hiçbir sunucuya bağlı kalmadan doğal Türkçe sorular, Arapça kökler ve doğrudan `Sure:Ayet` referanslarıyla 8 farklı Türkçe meali yan yana inceleyin.**
 
 **React 19**, **TypeScript**, **Vite 6**, **Tailwind CSS v4**, **Zustand**, **MiniSearch** ve **IndexedDB (`idb`)** ile geliştirilmiştir. Masaüstü ve mobilde (`390px–1920px`) akıcı çalışır, 6.236 ayetin tamamını tarayıcınızda yerel olarak saklar ve isteğe bağlı **Salt Kur'an AI** katmanıyla Google Gemini, OpenRouter (`:free` modeller), yerel Ollama veya API anahtarı gerektirmeyen tek tıkla hazır prompt kopyalama köprüsü sunar.
 
@@ -33,7 +33,7 @@
 
 ## Neden Bu Uygulama?
 
-* **Sadece Kur'an temelli karşılaştırmalı araştırma:** 7 farklı Türkçe meali (**Edip Yüksel**, **Erhan Aktaş**, **Yaşar Nuri Öztürk**, **Abdülaziz Bayındır**, **Hubeyb Öndeş**, **Bayraktar Bayraklı** ve **Mehmet Okuyan**) aynı ayet kartı içinde yan yana göstererek çeviri farklarını anında görmenizi sağlar.
+* **Sadece Kur'an temelli karşılaştırmalı araştırma:** 8 farklı Türkçe meali (**Edip Yüksel**, **Erhan Aktaş**, **Yaşar Nuri Öztürk**, **Abdülaziz Bayındır**, **Hubeyb Öndeş**, **Bayraktar Bayraklı**, **Mehmet Okuyan** ve **Şaban Piriş** — Kaynak: QuranEnc.com · Şaban Piriş) aynı ayet kartı içinde yan yana göstererek çeviri farklarını anında görmenizi sağlar.
 * **API gerektirmeyen akıllı Türkçe arama:** Türkçe büyük/küçük harf ve ek normalizasyonu, 32 Kur'an kavram kümesi ve Arapça üçlü kök eşleştirmesiyle `3.5×` çoklu kavram kesişim ağırlığı uygular; `alkol abdesti bozar mı` gibi günlük sorularda ilgili ayetleri (`4:43`, `5:6`, `5:90`) milisaniyeler içinde en üste taşır.
 * **Bağlamdan kopmadan okuma:** Herhangi bir ayette **Bağlam & Kökler** butonuna tıklayarak ayetin önceki ve sonraki `±3` ayetlik akışını, kelime morfolojisini, Arapça kök çapraz aramasını ve kişisel notlarınızı sağ çekmeceden görüntüleyebilirsiniz.
 * **%100 yerel ve çevrimdışı hazır (PWA):** 114 sure ve 6.236 ayet ilk açılışta tarayıcının **IndexedDB** veritabanına önbelleklenir. Kayıtlı ayetler, renkli kategoriler ve notlar tek tıkla JSON yedeği veya okunabilir Markdown (`.md`) olarak dışa aktarılabilir.
@@ -58,10 +58,10 @@
 
 ## Özellikler
 
-### Arama ve 7 Meal Karşılaştırması
+### Arama ve 8 Meal Karşılaştırması
 * **Doğal dil ve doğrudan referans araması:** Günlük Türkçe sorular (`alkol abdesti bozar mı`), kavramlar, Arapça kökler ve doğrudan referanslar (`4:43`, `4/43`, `Nisa 43`, `Nisâ 4:43`, `Bakara 255`, `Bakara`).
 * **Etkileşimli kavram ve kök çipleri:** Genişletilen arama terimlerini tek tıkla çıkarıp geri ekleyebilir, eşleşen kelimeleri tüm meallerde güvenli vurgulamayla görebilirsiniz.
-* **7 meal filtresi ve birincil meal seçimi:** İstediğiniz mealleri anlık açıp kapatabilir, birincil meal belirleyebilir, Arapça metni (`Amiri`) ve yazı boyutunu ayarlayıp tek tıkla kopyalayabilirsiniz.
+* **8 meal filtresi ve birincil meal seçimi:** İstediğiniz mealleri anlık açıp kapatabilir, birincil meal belirleyebilir, Arapça metni (`Amiri`) ve yazı boyutunu ayarlayıp tek tıkla kopyalayabilirsiniz.
 * **Arama geçmişi ve son 5 sorgu önbelleği:** Son 15 aramayı geçmişte tutar ve son 5 aramayı (üretilen AI cevabı dahil) `localStorage` içinde saklayarak anında yeniden açar.
 
 ### Ayet İnceleyici ve Kişisel Kütüphane
@@ -154,7 +154,7 @@ beyyine/
 │   │   ├── reader/                # SurahReaderView (Mushaf / İniş sırası)
 │   │   ├── search/                # SearchBar, ConceptChips, TranslatorFilterBar, VerseResultCard, AiSynthesisPanel
 │   │   └── settings/              # SettingsModal (Gemini/OpenRouter/Ollama ve okuma ayarları)
-│   ├── data/                      # 7 meal kaydı ve 32 kavramlı Türkçe sözlük
+│   ├── data/                      # 8 meal kaydı ve 32 kavramlı Türkçe sözlük
 │   ├── services/
 │   │   ├── ai/                    # Salt Kur'an prompt oluşturucu ve çoklu sağlayıcı LLM istemcisi
 │   │   ├── __tests__/             # Vitest birim testleri
@@ -176,7 +176,7 @@ beyyine/
 
 ## Bilinen Sınırlamalar
 
-* **Kaynak edisyonlardaki birleşik/boş ayet kayıtları:** Külliyat 114 sure ve 6.236 ayet kaydının tamamını (Arapça metin + 4 mealde 6.236/6.236 tam kapsam) içerir; kaynak meal verilerindeki birleşik çeviriler nedeniyle 3 mealde toplam 22 ayet alanı boştur (`Erhan Aktaş`: 12, `Hubeyb Öndeş`: 8, `Bayraktar Bayraklı`: 2) ve uydurma metinle doldurulmamıştır.
+* **Kaynak edisyonlardaki birleşik/boş ayet kayıtları:** Külliyat 114 sure ve 6.236 ayet kaydının tamamını (Arapça metin + 5 mealde 6.236/6.236 tam kapsam) içerir; kaynak meal verilerindeki birleşik çeviriler nedeniyle 3 mealde toplam 22 ayet alanı boştur (`Erhan Aktaş`: 12, `Hubeyb Öndeş`: 8, `Bayraktar Bayraklı`: 2) ve uydurma metinle doldurulmamıştır.
 * **Kelime bazlı morfoloji kapsamı:** Detaylı kelime kelime Arapça morfoloji şu an temel referans ayetleri (`1:1`, `2:219`, `2:255`, `4:43`, `5:90`, `112:1`) için gömülüdür; diğer ayetlerde çapraz arama için tıklanabilir Türkçe anahtar kelimeler sunulur (`ACIKKURAN_API_KEY` ile tam morfoloji doldurulabilir).
 * **Google Fonts çevrimiçi bağımlılığı:** Külliyat önbelleğe alındıktan sonra metin, arama ve Arapça okuma tamamen çevrimdışı çalışır; ilk kez çevrimdışı açılırsa Google Fonts (`Plus Jakarta Sans`, `Amiri`, `JetBrains Mono`) yerine sistem yazı tipleri kullanılır.
 

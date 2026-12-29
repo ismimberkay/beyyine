@@ -1,7 +1,10 @@
 import { useMemo } from 'react'
+import { TRANSLATORS } from '../../data/translators'
 import { useSearchStore } from '../../store/useSearchStore'
 import { useSettingsStore } from '../../store/useSettingsStore'
 import type { SurahMeta, VerseRecord } from '../../types/quran'
+
+const TRANSLATOR_META_MAP = new Map(TRANSLATORS.map((t) => [t.id, t]))
 
 interface ContextPassageTabProps {
   verse: VerseRecord
@@ -12,6 +15,7 @@ export function ContextPassageTab({ verse, surah }: ContextPassageTabProps) {
   const verses = useSearchStore((s) => s.verses)
   const setInspectedVerseKey = useSearchStore((s) => s.setInspectedVerseKey)
   const primaryTranslator = useSettingsStore((s) => s.primaryTranslator)
+  const primaryMeta = TRANSLATOR_META_MAP.get(primaryTranslator)
   const showArabic = useSettingsStore((s) => s.showArabic)
 
   const passageVerses = useMemo(() => {
@@ -81,6 +85,11 @@ export function ContextPassageTab({ verse, surah }: ContextPassageTabProps) {
               >
                 {item.translations[primaryTranslator]}
               </p>
+              {isTarget && primaryMeta?.source && (
+                <p className="mt-1.5 text-[10px] text-[#8E9FB3]">
+                  {primaryMeta.source}
+                </p>
+              )}
             </button>
           )
         })}

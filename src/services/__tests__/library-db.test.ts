@@ -141,6 +141,7 @@ describe('library-db service', () => {
             hubeyb_ondes: 'Ey iman edenler',
             bayraktar_bayrakli: 'Ey iman edenler',
             mehmet_okuyan: 'Ey iman edenler',
+            saban_piris: 'Ey iman edenler',
           },
           rootTags: ['أ-م-ن'],
         },

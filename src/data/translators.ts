@@ -8,4 +8,10 @@ export const TRANSLATORS: TranslatorMeta[] = [
   { id: 'hubeyb_ondes', name: 'Hubeyb Öndeş', shortName: 'Öndeş' },
   { id: 'bayraktar_bayrakli', name: 'Bayraktar Bayraklı', shortName: 'Bayraklı' },
   { id: 'mehmet_okuyan', name: 'Mehmet Okuyan', shortName: 'Okuyan' },
+  {
+    id: 'saban_piris',
+    name: 'Şaban Piriş',
+    shortName: 'Piriş',
+    source: 'Kaynak: QuranEnc.com · Şaban Piriş',
+  },
 ]

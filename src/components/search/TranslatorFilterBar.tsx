@@ -50,8 +50,8 @@ export function TranslatorFilterBar() {
                 : isLastActive
                   ? 'En az bir meal aktif kalmalıdır'
                   : isActive
-                    ? `${translator.name} mealini gizle`
-                    : `${translator.name} mealini göster`
+                    ? `${translator.name} mealini gizle${translator.source ? ` · ${translator.source}` : ''}`
+                    : `${translator.name} mealini göster${translator.source ? ` · ${translator.source}` : ''}`
             }
             onClick={() => handleToggle(translator.id)}
             className={`inline-flex min-h-[32px] shrink-0 items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors duration-150 ${

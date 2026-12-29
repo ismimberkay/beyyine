@@ -78,7 +78,7 @@ describe('QuranSearchEngine', () => {
     expect(hyphenated.results[0].score).toBeGreaterThanOrEqual(500)
   })
 
-  it('prevents 0 active translators and supports all 7 available translators', () => {
+  it('prevents 0 active translators and supports all 8 available translators', () => {
     const available = [
       'edip_yuksel',
       'erhan_aktas',
@@ -87,13 +87,15 @@ describe('QuranSearchEngine', () => {
       'hubeyb_ondes',
       'bayraktar_bayrakli',
       'mehmet_okuyan',
+      'saban_piris',
     ] as const
     const store = useSettingsStore.getState()
     store.setAvailableTranslators([...available])
     store.selectAllTranslators()
 
     expect(useSettingsStore.getState().activeTranslators).toContain('abdulaziz_bayindir')
-    expect(useSettingsStore.getState().activeTranslators).toHaveLength(7)
+    expect(useSettingsStore.getState().activeTranslators).toContain('saban_piris')
+    expect(useSettingsStore.getState().activeTranslators).toHaveLength(8)
 
     for (const id of available) {
       useSettingsStore.getState().toggleTranslator(id)
@@ -104,7 +106,7 @@ describe('QuranSearchEngine', () => {
     expect(finalState.primaryTranslator).toBe(finalState.activeTranslators[0])
 
     useSettingsStore.getState().selectAllTranslators()
-    expect(useSettingsStore.getState().activeTranslators).toHaveLength(7)
+    expect(useSettingsStore.getState().activeTranslators).toHaveLength(8)
   })
 
   it('removes excluded terms from expandedTerms and highlightTerms', () => {

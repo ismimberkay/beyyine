@@ -165,7 +165,11 @@ async function fetchWithTimeout(
   externalSignal?: AbortSignal,
 ): Promise<Response> {
   const controller = new AbortController()
-  const timer = setTimeout(() => controller.abort(new Error('TIMEOUT')), timeoutMs)
+  let timedOut = false
+  const timer = setTimeout(() => {
+    timedOut = true
+    controller.abort(new Error('TIMEOUT'))
+  }, timeoutMs)
   const onExternalAbort = () => controller.abort(externalSignal?.reason)
 
   if (externalSignal) {
@@ -178,6 +182,11 @@ async function fetchWithTimeout(
 
   try {
     return await fetch(url, { ...init, signal: controller.signal })
+  } catch (err) {
+    if (timedOut && !externalSignal?.aborted) {
+      throw new Error('İstek zaman aşımına uğradı. Lütfen tekrar deneyin.')
+    }
+    throw err
   } finally {
     clearTimeout(timer)
     externalSignal?.removeEventListener('abort', onExternalAbort)
@@ -340,6 +349,11 @@ export async function synthesizeWithLlmDetails({
         if (signal?.aborted) {
           throw err
         }
+        if (err instanceof TypeError) {
+          throw new Error(
+            'Gemini API sunucusuna ulaşılamadı. İnternet bağlantınızı kontrol edin.',
+          )
+        }
         if (err instanceof Error && err.message.startsWith('Gemini')) {
           throw err
         }
@@ -385,6 +399,11 @@ export async function synthesizeWithLlmDetails({
         } catch (err) {
           if (signal?.aborted) {
             throw err
+          }
+          if (err instanceof TypeError) {
+            throw new Error(
+              'Gemini API sunucusuna ulaşılamadı. İnternet bağlantınızı kontrol edin.',
+            )
           }
           if (err instanceof Error && err.message.startsWith('Gemini')) {
             throw err

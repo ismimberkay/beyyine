@@ -4,7 +4,7 @@ import type { SurahMeta, VerseRecord, WordMorphology } from '../types/quran'
 export const CORPUS_DB_NAME = 'beyyine-corpus-db'
 const LEGACY_CORPUS_DB_NAME = 'quran-lens-db'
 export const CORPUS_DB_VERSION = 1
-export const CORPUS_VERSION = '2026.5.0'
+export const CORPUS_VERSION = '2026.6.0'
 
 export function resolveAssetUrl(
   relativePath: string,
@@ -65,6 +65,9 @@ function getDb(): Promise<IDBPDatabase<BeyyineCorpusDbSchema>> {
           db.createObjectStore('morphology', { keyPath: 'verseKey' })
         }
       },
+    }).catch((err) => {
+      dbPromise = null
+      throw err
     })
   }
   return dbPromise
@@ -86,7 +89,8 @@ export async function loadCorpus(
       Array.isArray(cachedSurahs) &&
       cachedSurahs.length === 114 &&
       cachedVerses.length === 6236 &&
-      cachedVerses.some((v) => (v.translations.abdulaziz_bayindir ?? '').trim().length > 0)
+      cachedVerses.some((v) => (v.translations.abdulaziz_bayindir ?? '').trim().length > 0) &&
+      cachedVerses.some((v) => (v.translations.saban_piris ?? '').trim().length > 0)
     ) {
       onProgress?.('Önbellekten yüklendi', 100)
       return { surahs: cachedSurahs, verses: sortVersesNumerically(cachedVerses) }
@@ -118,7 +122,7 @@ export async function loadCorpus(
   const verses = sortVersesNumerically((await versesResponse.json()) as VerseRecord[])
 
   onProgress?.('IndexedDB veritabanına yazılıyor...', 80)
-  const tx = db.transaction(['meta', 'verses'], 'readwrite')
+  const tx = db.transaction(['meta', 'verses', 'morphology'], 'readwrite')
   const metaStore = tx.objectStore('meta')
   const versesStore = tx.objectStore('verses')
 
@@ -126,12 +130,50 @@ export async function loadCorpus(
   for (const verse of verses) {
     versesStore.put(verse)
   }
+  if (cachedVersion !== CORPUS_VERSION) {
+    await tx.objectStore('morphology').clear()
+    metaStore.delete('morphologyLoaded')
+  }
   metaStore.put(surahs, 'surahs')
   metaStore.put(CORPUS_VERSION, 'CORPUS_VERSION')
   await tx.done
 
   onProgress?.('Hazır', 100)
   return { surahs, verses }
+}
+
+let morphologyLoadPromise: Promise<Record<string, WordMorphology[]>> | null = null
+
+async function loadAllMorphology(
+  db: IDBPDatabase<BeyyineCorpusDbSchema>,
+): Promise<Record<string, WordMorphology[]>> {
+  if (!morphologyLoadPromise) {
+    morphologyLoadPromise = (async () => {
+      const response = await fetch(
+        `${resolveAssetUrl('data/quran-morphology.json')}?v=${CORPUS_VERSION}`,
+        {
+          cache: 'no-store',
+        },
+      )
+      if (!response.ok) {
+        throw new Error(`Morfoloji verisi yüklenemedi (${response.status})`)
+      }
+      const morphologyMap = (await response.json()) as Record<string, WordMorphology[]>
+
+      const tx = db.transaction(['meta', 'morphology'], 'readwrite')
+      const morphologyStore = tx.objectStore('morphology')
+      for (const [key, words] of Object.entries(morphologyMap)) {
+        morphologyStore.put({ verseKey: key, words })
+      }
+      tx.objectStore('meta').put(true, 'morphologyLoaded')
+      await tx.done
+
+      return morphologyMap
+    })().finally(() => {
+      morphologyLoadPromise = null
+    })
+  }
+  return morphologyLoadPromise
 }
 
 export async function getVerseMorphology(verseKey: string): Promise<WordMorphology[]> {
@@ -146,24 +188,6 @@ export async function getVerseMorphology(verseKey: string): Promise<WordMorpholo
     return []
   }
 
-  const response = await fetch(
-    `${resolveAssetUrl('data/quran-morphology.json')}?v=${CORPUS_VERSION}`,
-    {
-      cache: 'no-store',
-    },
-  )
-  if (!response.ok) {
-    throw new Error(`Morfoloji verisi yüklenemedi (${response.status})`)
-  }
-  const morphologyMap = (await response.json()) as Record<string, WordMorphology[]>
-
-  const tx = db.transaction(['meta', 'morphology'], 'readwrite')
-  const morphologyStore = tx.objectStore('morphology')
-  for (const [key, words] of Object.entries(morphologyMap)) {
-    morphologyStore.put({ verseKey: key, words })
-  }
-  tx.objectStore('meta').put(true, 'morphologyLoaded')
-  await tx.done
-
+  const morphologyMap = await loadAllMorphology(db)
   return morphologyMap[verseKey] ?? []
 }

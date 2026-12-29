@@ -36,6 +36,9 @@ function getLibraryDb(): Promise<IDBPDatabase<LibraryDbSchema>> {
           db.createObjectStore('saved_verses', { keyPath: 'verseKey' })
         }
       },
+    }).catch((err) => {
+      libraryDbPromise = null
+      throw err
     })
   }
   return libraryDbPromise

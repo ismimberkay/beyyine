@@ -24,6 +24,7 @@ interface IndexedVerseDoc {
   text_hubeyb_ondes: string
   text_bayraktar_bayrakli: string
   text_mehmet_okuyan: string
+  text_saban_piris: string
 }
 
 export interface SearchOptions {
@@ -99,6 +100,7 @@ export class QuranSearchEngine {
         text_hubeyb_ondes: verse.translations.hubeyb_ondes ?? '',
         text_bayraktar_bayrakli: verse.translations.bayraktar_bayrakli ?? '',
         text_mehmet_okuyan: verse.translations.mehmet_okuyan ?? '',
+        text_saban_piris: verse.translations.saban_piris ?? '',
       })
     }
 
@@ -120,6 +122,7 @@ export class QuranSearchEngine {
         'text_hubeyb_ondes',
         'text_bayraktar_bayrakli',
         'text_mehmet_okuyan',
+        'text_saban_piris',
       ],
       processTerm: (term) => {
         const normalized = toAsciiTurkish(term).replace(/[^\p{L}\p{N}-]/gu, '')

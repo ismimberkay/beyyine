@@ -1,7 +1,7 @@
 {
   "name": "Beyyine — Sadece Kur'an Temelli Araştırma",
   "short_name": "Beyyine",
-  "description": "7 farklı Türkçe meal, kavram ve kök araması, pasaj bağlamı ve kişisel ayet kütüphanesi.",
+  "description": "8 farklı Türkçe meal, kavram ve kök araması, pasaj bağlamı ve kişisel ayet kütüphanesi.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

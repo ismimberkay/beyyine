@@ -90,8 +90,8 @@ export function SavedVersesView() {
     () => new Map(categories.map((c) => [c.id, c])),
     [categories],
   )
-  const translatorMap = useMemo(
-    () => new Map(TRANSLATORS.map((t) => [t.id, t.name])),
+  const translatorMetaMap = useMemo(
+    () => new Map(TRANSLATORS.map((t) => [t.id, t])),
     [],
   )
 
@@ -515,8 +515,15 @@ export function SavedVersesView() {
                       {verse.arabicText}
                     </p>
                     <div className="rounded-xl border border-white/[0.07] bg-[#161B22]/70 p-3.5">
-                      <div className="mb-1 text-[11px] font-medium text-emerald-400">
-                        {translatorMap.get(activeTranslator) ?? activeTranslator}
+                      <div className="mb-1 flex flex-wrap items-center gap-1.5 text-[11px] font-medium text-emerald-400">
+                        <span>
+                          {translatorMetaMap.get(activeTranslator)?.name ?? activeTranslator}
+                        </span>
+                        {translatorMetaMap.get(activeTranslator)?.source && (
+                          <span className="text-[10px] font-normal text-[#8E9FB3]">
+                            · {translatorMetaMap.get(activeTranslator)?.source}
+                          </span>
+                        )}
                       </div>
                       <p className="text-sm leading-relaxed text-[#EEF2F6]">
                         {verse.translations[activeTranslator]}

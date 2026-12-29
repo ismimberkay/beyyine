@@ -125,6 +125,9 @@ export function AiSynthesisPanel() {
     abortRef.current?.abort()
     setError(null)
     setLoadingStage(null)
+    return () => {
+      abortRef.current?.abort()
+    }
   }, [query])
 
   const orderedTranslators = useMemo(() => {
@@ -205,7 +208,9 @@ export function AiSynthesisPanel() {
           : 'Sentezleme sırasında beklenmeyen bir hata oluştu.',
       )
     } finally {
-      setLoadingStage(null)
+      if (abortRef.current === controller) {
+        setLoadingStage(null)
+      }
     }
   }
 
@@ -258,7 +263,9 @@ export function AiSynthesisPanel() {
           : 'AI ayet seçimi sırasında beklenmeyen bir hata oluştu.',
       )
     } finally {
-      setLoadingStage(null)
+      if (abortRef.current === controller) {
+        setLoadingStage(null)
+      }
     }
   }
 

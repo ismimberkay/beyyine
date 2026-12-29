@@ -11,6 +11,7 @@ const TRANSLATOR_IDS: TranslatorId[] = [
   'hubeyb_ondes',
   'bayraktar_bayrakli',
   'mehmet_okuyan',
+  'saban_piris',
 ]
 
 const AUTHOR_NAME_MATCHERS: Record<TranslatorId, string[]> = {
@@ -21,6 +22,7 @@ const AUTHOR_NAME_MATCHERS: Record<TranslatorId, string[]> = {
   hubeyb_ondes: ['hubeyb ondes'],
   bayraktar_bayrakli: ['bayraktar bayrakli'],
   mehmet_okuyan: ['mehmet okuyan'],
+  saban_piris: ['saban piris', 'shaban'],
 }
 
 const SURAH_NAMES_TR: Array<[string, string, number, number]> = [
@@ -209,6 +211,7 @@ const SEED_VERSES: Array<{
       hubeyb_ondes: "Rahman ve Rahim olan Allah'ın adıyla.",
       bayraktar_bayrakli: "Rahmân ve Rahîm olan Allah'ın adıyla.",
       mehmet_okuyan: "Rahmân ve Rahîm Allah'ın adıyla.",
+      saban_piris: "Rahman ve Rahim Allah’ın adıyla...",
     },
   },
   {
@@ -223,6 +226,7 @@ const SEED_VERSES: Array<{
       hubeyb_ondes: 'Ey iman edenler, sarhoş iken ne dediğinizi bilinceye kadar namaza yaklaşmayın.',
       bayraktar_bayrakli: 'Ey iman edenler! Sarhoş iken ne söylediğinizi bilinceye kadar namaza yaklaşmayın.',
       mehmet_okuyan: 'Ey iman edenler! Sarhoş iken ne dediğinizi bilinceye kadar namaza yaklaşmayın.',
+      saban_piris: 'Ey iman edenler! Sarhoş iken ne dediğinizi bilinceye dek namaza yaklaşmayın.',
     },
   },
   {
@@ -237,6 +241,7 @@ const SEED_VERSES: Array<{
       hubeyb_ondes: "De ki: O Allah tektir.",
       bayraktar_bayrakli: "De ki: O Allah birdir.",
       mehmet_okuyan: "De ki: O, Allah'tır, tektir.",
+      saban_piris: "De ki: O Allah birdir.",
     },
   },
 ]
@@ -499,6 +504,39 @@ interface FawazEditionResponse {
   }>
 }
 
+interface QuranEncResponse {
+  result?: Array<{
+    sura?: string | number
+    aya?: string | number
+    translation?: string
+  }>
+}
+
+async function fetchQuranEncSabanPiris(): Promise<Map<string, string>> {
+  const surahIds = Array.from({ length: 114 }, (_, i) => i + 1)
+  const map = new Map<string, string>()
+  try {
+    const pages = await mapWithConcurrency(surahIds, 4, (surahId) =>
+      fetchJsonWithRetry<QuranEncResponse>(
+        `https://quranenc.com/api/v1/translation/sura/turkish_shaban/${surahId}`,
+      ),
+    )
+    for (const page of pages) {
+      for (const row of page.result ?? []) {
+        if (row.sura !== undefined && row.aya !== undefined && row.translation) {
+          map.set(
+            `${Number(row.sura)}:${Number(row.aya)}`,
+            normalizeTranslationText(row.translation),
+          )
+        }
+      }
+    }
+  } catch {
+    return map
+  }
+  return map
+}
+
 async function tryBuildFromOpenFeeds(
   overrides: Partial<Record<TranslatorId, Record<string, string>>>,
 ): Promise<{
@@ -506,7 +544,9 @@ async function tryBuildFromOpenFeeds(
   morphology: Record<string, WordMorphology[]>
 } | null> {
   try {
-    const [arabicRes, edipRes, ozturkRes] = await Promise.all([
+    const hasSabanOverride =
+      overrides.saban_piris && Object.keys(overrides.saban_piris).length > 0
+    const [arabicRes, edipRes, ozturkRes, sabanMap] = await Promise.all([
       fetchJsonWithRetry<AlQuranCloudResponse>(
         'https://api.alquran.cloud/v1/quran/quran-uthmani',
       ),
@@ -516,6 +556,7 @@ async function tryBuildFromOpenFeeds(
       fetchJsonWithRetry<FawazEditionResponse>(
         'https://cdn.jsdelivr.net/gh/fawazahmed0/quran-api@1/editions/tur-yasarnuriozturk.json',
       ),
+      hasSabanOverride ? Promise.resolve(new Map<string, string>()) : fetchQuranEncSabanPiris(),
     ])
 
     const edipMap = new Map<string, string>()
@@ -542,6 +583,7 @@ async function tryBuildFromOpenFeeds(
           hubeyb_ondes: overrides.hubeyb_ondes?.[key] ?? '',
           bayraktar_bayrakli: overrides.bayraktar_bayrakli?.[key] ?? '',
           mehmet_okuyan: overrides.mehmet_okuyan?.[key] ?? '',
+          saban_piris: overrides.saban_piris?.[key] ?? sabanMap.get(key) ?? '',
         }
 
         verses.push({
