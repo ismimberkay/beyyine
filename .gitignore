@@ -9,3 +9,4 @@ scripts/raw-overrides/
 tsconfig.tsbuildinfo
 .DS_Store
 Thumbs.db
+.antigravityignore

@@ -1,10 +1,10 @@
 # Beyyine
 
-[![PWA Hazır](https://img.shields.io/badge/PWA-Çevrimdışı%20Hazır-2ea44f)](#hızlı-başlangıç)
-[![Depolama](https://img.shields.io/badge/Depolama-IndexedDB%20Sadece%20Yerel-0078D4)](#gizlilik-ve-yerel-depolama)
-[![Sürüm](https://img.shields.io/badge/Sürüm-v1.0.2-blue)](#özellikler)
-[![Testler](https://img.shields.io/badge/Testler-23%20Birim%20Testi-2ea44f)](#teknoloji-yığını)
-[![Lisans: MIT](https://img.shields.io/badge/Lisans-MIT-blue.svg)](#lisans)
+[![PWA Hazır](https://img.shields.io/badge/PWA-Çevrimdışı%20Hazır-2EA44F?style=flat-square)](#hızlı-başlangıç)
+[![Depolama](https://img.shields.io/badge/Depolama-IndexedDB%20Sadece%20Yerel-0078D4?style=flat-square)](#gizlilik-ve-yerel-depolama)
+[![Version: v1.0.2](https://img.shields.io/badge/Version-v1.0.2-2563EB?style=flat-square)](https://github.com/ismimberkay/beyyine/releases/latest)
+[![Testler](https://img.shields.io/badge/Testler-23%20Birim%20Testi-2EA44F?style=flat-square)](#teknoloji-yığını)
+[![License: MIT](https://img.shields.io/badge/License-MIT-475569?style=flat-square)](#lisans)
 
 <p align="center">
   <a href="https://berkaymanci.cloud/"><img src="https://img.shields.io/badge/WEB-berkaymanci.cloud-0F172A?style=for-the-badge&labelColor=1E293B" alt="berkaymanci.cloud" /></a>
